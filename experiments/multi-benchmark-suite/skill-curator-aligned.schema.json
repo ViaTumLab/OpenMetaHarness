@@ -1,0 +1,678 @@
+{
+  "entry_tool": {
+    "name": "invoke_skill_creator",
+    "description": "创建、进化或修复受控的领域可复用技能（第 1 层边界契约 JSON + 第 2 层 SOP 正文 SKILL.md + 正反例防负迁移回放自测 + 联动 invoke_tool_creator 绑定可执行工具 + custom_skills.json 注册）。供 main 编排器统一调用。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "type": "string",
+          "enum": [
+            "main"
+          ],
+          "description": "调用来源：main 编排器"
+        },
+        "intent": {
+          "type": "string",
+          "enum": [
+            "create",
+            "evolve",
+            "repair",
+            "compile_domain"
+          ],
+          "description": "create=从成败对比新建或幂等查重复用；evolve=契约边界/SOP进化；repair=按执行失败或邻近误触发修复；compile_domain=同步编译 DOMAIN.md 领域技能"
+        },
+        "project_root": {
+          "type": "string",
+          "description": "目标项目根目录路径（默认继承当前服务 root）"
+        },
+        "spec": {
+          "type": "object",
+          "properties": {
+            "skill_name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            "goal": {
+              "type": "string",
+              "description": "技能解决的具体流程问题与严格适用/反例排除边界"
+            },
+            "boundary_hint": {
+              "type": "object",
+              "properties": {
+                "positive_markers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "negative_exclusions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fast_reject_patterns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "side_effect_level": {
+              "type": "string",
+              "enum": [
+                "read_only",
+                "workspace_write",
+                "external_io"
+              ],
+              "default": "read_only"
+            },
+            "allowed_tools": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "distiller_tier": {
+              "type": "string",
+              "enum": [
+                "self",
+                "teacher_pro"
+              ],
+              "default": "self"
+            },
+            "sop_markdown": {
+              "type": "string",
+              "description": "可选自定义 SOP 正文（未传时由构建器基于 contrastive_trace 自动蒸馏）"
+            },
+            "missing_info": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "goal"
+          ],
+          "additionalProperties": false
+        },
+        "context": {
+          "type": "object",
+          "properties": {
+            "domain_sections": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            },
+            "failure_trace": {
+              "type": "object",
+              "properties": {
+                "failure_kind": {
+                  "type": "string",
+                  "enum": [
+                    "cold_start_contrastive",
+                    "neighbor_misuse",
+                    "execution_error"
+                  ]
+                },
+                "task_query": {
+                  "type": "string"
+                },
+                "failed_attempt": {
+                  "type": "string"
+                },
+                "verified_fix": {
+                  "type": "string"
+                },
+                "lesson": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "verification_policy": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "static_only",
+                "boundary_smoke_test"
+              ],
+              "default": "boundary_smoke_test"
+            },
+            "min_distinct_runs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 2
+            },
+            "positive_queries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "negative_neighbor_queries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "caller",
+        "intent"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "return_schema": {
+    "title": "SkillCreatorResult",
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "verified",
+          "reused",
+          "observing",
+          "draft_unconfirmed",
+          "blocked_missing_info",
+          "failed"
+        ]
+      },
+      "action_taken": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated_contract_only",
+          "updated_impl",
+          "reused_existing",
+          "compiled_catalog",
+          "none"
+        ]
+      },
+      "skill": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "boundary": {
+            "type": "object",
+            "properties": {
+              "positive_markers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "negative_exclusions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fast_reject_patterns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "positive_markers",
+              "negative_exclusions"
+            ],
+            "additionalProperties": false
+          },
+          "side_effect_level": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "workspace_write",
+              "external_io"
+            ]
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "description",
+          "boundary",
+          "side_effect_level",
+          "allowed_tools",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "invocation": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "供 main 编排器在运行期进行两级门控匹配与注入的入口信息",
+        "properties": {
+          "router_entry": {
+            "type": "string"
+          },
+          "gate_mode": {
+            "type": "string",
+            "enum": [
+              "two_tier_hybrid"
+            ]
+          },
+          "skill_md_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "router_entry",
+          "gate_mode",
+          "skill_md_ref"
+        ],
+        "additionalProperties": false
+      },
+      "tool_bindings": {
+        "type": "array",
+        "description": "内部以 caller='skill' 调用 invoke_tool_creator 后获得的 skill_binding 列表",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sop_step": {
+              "type": "string"
+            },
+            "allowed_tool": {
+              "type": "string"
+            },
+            "usage_markdown": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sop_step",
+            "allowed_tool",
+            "usage_markdown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "artifacts": {
+        "type": "object",
+        "properties": {
+          "contract_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impl_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "catalog_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "router_mounted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contract_path",
+          "impl_path",
+          "catalog_path",
+          "router_mounted"
+        ],
+        "additionalProperties": false
+      },
+      "verification": {
+        "type": "object",
+        "properties": {
+          "schema_ok": {
+            "type": "boolean"
+          },
+          "secret_scan_ok": {
+            "type": "boolean"
+          },
+          "distinct_verified_runs": {
+            "type": "integer"
+          },
+          "smoke_test": {
+            "type": "object",
+            "properties": {
+              "executed": {
+                "type": "boolean"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "duration_ms": {
+                "type": "integer"
+              },
+              "positive_recall": {
+                "type": "string"
+              },
+              "neighbor_misuse_count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "executed",
+              "passed",
+              "duration_ms",
+              "positive_recall",
+              "neighbor_misuse_count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schema_ok",
+          "secret_scan_ok",
+          "distinct_verified_runs",
+          "smoke_test"
+        ],
+        "additionalProperties": false
+      },
+      "follow_up": {
+        "type": "object",
+        "properties": {
+          "missing_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unconfirmed_sections": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing_questions",
+          "unconfirmed_sections",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      "summary_for_caller": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ok",
+      "status",
+      "action_taken",
+      "skill",
+      "invocation",
+      "tool_bindings",
+      "artifacts",
+      "verification",
+      "follow_up",
+      "summary_for_caller"
+    ],
+    "additionalProperties": false
+  },
+  "internal_tools": [
+    {
+      "name": "sc_inspect_context",
+      "description": "只读检查 DOMAIN.md 章节状态、<<CONFIRM>> 标记、§8 护栏及已有技能/工具目录，用于查重幂等复用（reused_existing）与安全约束对齐。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sc_upsert_contract",
+      "description": "创建或更新第 1 层技能契约（harness/skill_descriptions/<skill_name>.json），支持 updated_contract_only 零 SOP 改动独立收紧反例边界与副作用等级。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "positive_markers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "negative_exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fast_reject_patterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "side_effect_level": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "workspace_write",
+              "external_io"
+            ],
+            "default": "read_only"
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domain_sections": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          }
+        },
+        "required": [
+          "skill_name",
+          "description",
+          "positive_markers",
+          "negative_exclusions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sc_write_implementation",
+      "description": "写入第 2 层技能 SOP 实现（harness/skills/<skill_name>/SKILL.md），自动执行硬编码密钥拦截与 Token 预算校验。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "sop_markdown": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_name",
+          "sop_markdown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sc_invoke_tool_creator",
+      "description": "当 SOP 某一步可固化为确定性脚本工具时，严格按 invoke_tool_creator 契约以 caller='skill' 发起新建/幂等复用调用，并接收 skill_binding。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "enum": [
+              "create",
+              "evolve",
+              "repair"
+            ],
+            "default": "create"
+          },
+          "spec": {
+            "type": "object",
+            "properties": {
+              "tool_name": {
+                "type": "string"
+              },
+              "goal": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          "skill_ref": {
+            "type": "object",
+            "properties": {
+              "skill_name": {
+                "type": "string"
+              },
+              "sop_step": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "skill_name",
+              "sop_step"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "intent",
+          "spec",
+          "skill_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sc_boundary_smoke_test",
+      "description": "对称工具侧 tc_sandbox_smoke_test：在隔离回放集中测试正例召回与邻近干扰题拦截，要求 neighbor_misuse_count === 0 方可注册。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "positive_queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "negative_neighbor_queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "skill_name",
+          "positive_queries",
+          "negative_neighbor_queries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sc_register_skill",
+      "description": "校验第 1 层契约与第 2 层 SKILL.md 后注册进 harness/custom_skills.json，同步挂载两级门控路由索引。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "mount_router": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "skill_name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

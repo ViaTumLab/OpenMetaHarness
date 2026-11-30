@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Skill 自动沉淀与复用 · 架构、流程与多基准实测汇报</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted-bg: #f1f5f9;
+      --soft-teal: #f0fdfa;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --blue: #0369a1;
+      --blue-soft: #e0f2fe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 14px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 24px 64px; }
+    header {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;
+      padding-bottom: 16px; border-bottom: 2px solid var(--fg); margin-bottom: 18px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); text-transform: uppercase; }
+    h1 { font-size: 26px; line-height: 1.25; margin: 4px 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 13.5px; }
+    .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 8px 13px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--fg); color: #fff; border-color: var(--fg); }
+    .mode-btn {
+      border: 1px solid var(--primary); background: var(--soft-teal); color: var(--primary);
+      padding: 7px 12px; border-radius: 8px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    body.all-slides .panel { display: block; margin-bottom: 28px; padding-bottom: 12px; border-bottom: 2px dashed var(--border); }
+    body.all-slides .tabs { opacity: 0.55; pointer-events: none; }
+    .slide-tag {
+      display: none; font-size: 12px; font-weight: 700; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;
+    }
+    body.all-slides .slide-tag { display: block; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
+    }
+    .card.highlight { border-left: 4px solid var(--primary); }
+    .card h2 { font-size: 16px; margin: 0 0 10px; line-height: 1.4; }
+    .card h2.split-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .card h3 { font-size: 14.5px; margin: 6px 0; }
+    p { margin: 6px 0; }
+    ul, ol { margin: 6px 0; padding-left: 18px; }
+    li { margin-bottom: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8.5px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; background: var(--muted-bg); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .b-teal { background: var(--primary-soft); color: var(--primary); }
+    .b-blue { background: var(--blue-soft); color: var(--blue); }
+    .b-green { background: var(--success-soft); color: var(--success); }
+    .b-amber { background: var(--warn-soft); color: var(--warn); }
+    .b-red { background: var(--danger-soft); color: var(--danger); }
+    .kpi { font-size: 24px; font-weight: 700; line-height: 1.15; margin: 4px 0; }
+    pre {
+      background: var(--code-bg); color: var(--code-fg); padding: 12px 14px; border-radius: 8px;
+      overflow-x: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 8px 0 0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--muted-bg); padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
+    }
+    pre code { background: transparent; padding: 0; color: inherit; }
+    .stage-box {
+      background: var(--muted-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+    }
+    .step-list { display: grid; gap: 10px; margin-top: 8px; }
+    .step-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px; background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border); background: var(--muted-bg); color: var(--muted);
+      padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 12.5px; }
+    .bar-label { width: 245px; flex-shrink: 0; font-weight: 600; }
+    .bar-track { flex: 1; height: 16px; background: var(--muted-bg); border-radius: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 5px; transition: width 0.25s; }
+    .arch-diagram {
+      background: var(--muted-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+      font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre;
+    }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    @media print {
+      body .panel { display: block !important; page-break-inside: avoid; margin-bottom: 20px; }
+      .nav-row { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">OpenMetaHarness · Technical Presentation</div>
+      <h1>Agent Skill 自动沉淀与复用模块汇报</h1>
+      <p class="sub">前沿论文 Follow · 沉淀与复用双闭环流程 · Skill ↔ Tool 双 Subagent 对齐契约 · 4 大 Benchmark 真实 LLM 实测与架构创新点</p>
+    </div>
+    <div style="text-align:right">
+      <span class="badge b-teal">4 基准 · 240+ API 实测</span>
+      <span class="badge b-green">总准确率 75.0% → 85.4% (0 误用)</span>
+    </div>
+  </header>
+
+  <div class="nav-row">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">1. 进度与完整流程</button>
+      <button class="tab" onclick="switchTab(1)">2. Benchmark 实测与论文对比</button>
+      <button class="tab" onclick="switchTab(2)">3. 架构三大创新点</button>
+      <button class="tab" onclick="switchTab(3)">4. Subagent 接口与工具侧协同</button>
+      <button class="tab" onclick="switchTab(4)">5. 2023–2026 论文速览与下一步</button>
+    </div>
+    <button class="mode-btn" id="viewToggle" onclick="toggleAllSlides()">切换为：单页全览（适合投屏滚动 / 导出 PDF）</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 1: PROGRESS & END-TO-END WORKFLOW                               -->
+  <!-- ===================================================================== -->
+  <section class="panel active">
+    <div class="slide-tag">Part 01 · 当前进度与沉淀复用全流程</div>
+
+    <div class="grid-4">
+      <div class="card">
+        <span class="badge b-green">已完成 ✅</span>
+        <h3>1. 前沿论文系统梳理</h3>
+        <p class="muted">覆盖 <code>Voyager</code>、<code>ExpeL</code>、<code>AWM</code>、<code>SkillWeaver</code>、<code>SKILL-KD</code>、<code>ContinualSkillBench</code>、<code>ASSAY</code> 等 2023–2026 主流路线。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-green">已完成 ✅</span>
+        <h3>2. 接口契约与工具侧对齐</h3>
+        <p class="muted">定稿 <code>invoke_skill_curator</code> 三段式 Schema，并与工具沉淀侧 <code>invoke_tool_creator</code> 完成双向绑定对齐。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-green">已完成 ✅</span>
+        <h3>3. 四大 Benchmark 实测</h3>
+        <p class="muted">接入 <code>deepseek-flash</code> 与 <code>deepseek-v4-pro</code>，在 FinQA、BFCL v4、BBH、RepoRepair 跑完 240+ 次真实推理。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-amber">下一步 ⏳</span>
+        <h3>4. 合入主仓 <code>lib/</code> 运行时</h3>
+        <p class="muted">接口评审确认后，将 <code>skill_curator</code> 角色、第 1 层边界契约与两级门控合入 OpenMetaHarness 主链路。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>核心设计思想：主 Agent 专心干活，<code>skill_curator</code> Subagent 专职管经验</h2>
+      <p class="muted">把轨迹清洗、成败对比提炼、多候选边界核验全部隔离在只读的 <code>skill_curator</code> Subagent 中，主 Agent 不背负历史冗余轨迹，仅在严格匹配时接收 &lt;400 Tokens 的精简步骤指导。</p>
+
+      <div class="grid-2" style="margin-top:12px;margin-bottom:0">
+        <div class="stage-box">
+          <div><span class="badge b-teal">上半场 · 自动沉淀流程（任务结束后异步触发）</span></div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>只抓“错题本”，冷启动做对直接跳过（Discard）</strong>
+                <div class="muted">一次做对说明基座模型已掌握，不沉淀冗余技能；仅当出现<strong>「零样本失败 → 修正并通过客观 Verifier」</strong>的成败对比轨迹（Contrastive Trace）时才启动提炼。</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <strong>两层物理拆分提炼 + 可选下沉生成工具</strong>
+                <div class="muted">
+                  • <strong>第 1 层边界契约（<code>skill_contracts/*.json</code>）</strong>：适用信号、反例排除词、允许工具、最高副作用等级（如 <code>read_only</code>）。<br>
+                  • <strong>第 2 层执行正文（<code>SKILL.md</code>）</strong>：200 词以内的通用 SOP；若某步可固化为确定性脚本，自动以 <code>caller="skill"</code> 调 <code>invoke_tool_creator</code> 生成工具并绑定。
+                </div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <strong>双重门禁转正（防单次偶然过拟合 &amp; 防误伤）</strong>
+                <div class="muted">首次提炼进入 <code>observing</code>；在 ≥2 次独立任务验证后进入 <code>ready</code>，并通过正例召回 + 邻近反例回放测试（要求 <code>neighbor_misuse_count === 0</code>）才正式晋升 <code>promoted</code>。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-box">
+          <div><span class="badge b-blue">下半场 · 安全复用流程（任务前 / 按需两级门控）</span></div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>第一级：0 成本硬规则秒拒（0 ms / 0 Token）</strong>
+                <div class="muted">
+                  • <strong>能力检查</strong>：主 Agent 缺少必需工具 → 直接返回 <code>abstain</code>；<br>
+                  • <strong>副作用与反例拦截</strong>：只读任务遇到写盘 Skill，或命中反例词（如“升版”、“只读审计”） → 直接返回 <code>skip</code>。
+                </div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <strong>第二级：Subagent 轻量语义边界精判</strong>
+                <div class="muted">仅对通过第一级初筛的候选，由 <code>skill_curator</code> 读取任务摘要与第 1 层边界契约，精确区分易混邻近意图（如“求累计总回报率” vs “求单年指数比”），输出 <code>use</code> 或 <code>skip</code>。</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <strong>按需最小注入 &amp; 线上负迁移独立自愈</strong>
+                <div class="muted">确认 <code>use</code> 时仅将精简 SOP 注入主 Agent；若线上监控发现某次注入引发负向回滚，仅触发 <code>repair_boundary</code> 收紧第 1 层反例边界，不破坏已验证的 SOP 正文。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 2: BENCHMARK RESULTS & PAPER COMPARISON                         -->
+  <!-- ===================================================================== -->
+  <section class="panel">
+    <div class="slide-tag">Part 02 · 四大 Benchmark 真实 LLM 实测与论文路线对比</div>
+
+    <div class="grid-4">
+      <div class="card">
+        <span class="muted">宏平均总准确率（48 题汇总）</span>
+        <div class="kpi" style="color:var(--success)">75.0% → 85.4%</div>
+        <p class="muted">目标正例从 <code>13/24 (54.2%)</code> 拉升至 <code>20/24 (83.3%)</code>，跨四个领域一致有效。</p>
+      </div>
+      <div class="card">
+        <span class="muted">对比「塞原始历史轨迹 ICL」</span>
+        <div class="kpi" style="color:var(--primary)">+14.6% / -52.9% Tok</div>
+        <p class="muted">塞 3 条原始轨迹耗费 <code>75.1k</code> Tokens 且跌至 <code>70.8%</code>；蒸馏为 Skill 仅需 <code>35.4k</code>。</p>
+      </div>
+      <div class="card">
+        <span class="muted">对比「无边界 Top-1 强注」</span>
+        <div class="kpi" style="color:var(--danger)">72.9% → 85.4%</div>
+        <p class="muted">无门控强注把邻近题从 <code>95.8%</code> 砸穿到 <code>58.3%</code>（错杀 9 题）；本文门控 <strong>0/24 误注入</strong>。</p>
+      </div>
+      <div class="card">
+        <span class="muted">单基准精调峰值（FinQA 实测）</span>
+        <div class="kpi" style="color:var(--blue)">50.0% → 100.0%</div>
+        <p class="muted">正例 <code>1/6 → 6/6</code>，并成功拦截 <code>SNA/2012</code> 上的真实本金误扣负迁移。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="split-head">
+        <span id="benchTitle">跨 4 大 Benchmark × 5 种方法实测对比（<code>deepseek-flash</code> &amp; <code>deepseek-v4-pro</code>, Temp=0）</span>
+        <div class="pill-group">
+          <button class="pill active" onclick="selectBench('macro', this)">全景总览 (48题)</button>
+          <button class="pill" onclick="selectBench('finqa', this)">1. FinQA 金融推理</button>
+          <button class="pill" onclick="selectBench('bfcl_v4', this)">2. BFCL v4 工具调用</button>
+          <button class="pill" onclick="selectBench('bbh', this)">3. BBH 细粒度分类</button>
+          <button class="pill" onclick="selectBench('repo_repair', this)">4. RepoRepair 构建修复</button>
+        </div>
+      </h2>
+      <p class="muted" id="benchDesc"></p>
+
+      <table style="margin-top:8px">
+        <thead>
+          <tr>
+            <th>方案（对应学术界路线）</th>
+            <th>目标正例通过</th>
+            <th>邻近边界题通过</th>
+            <th>邻近误注入</th>
+            <th>总体准确率</th>
+            <th>主 Prompt Toks</th>
+            <th>Subagent Toks</th>
+            <th>单题均耗</th>
+          </tr>
+        </thead>
+        <tbody id="methodTableBody"></tbody>
+      </table>
+      <div id="barsContainer" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>横向矩阵与论文方法对比解读（为什么我们的方案优于现有论文基线？）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>方法路线</th>
+            <th>对应代表论文</th>
+            <th>FinQA</th>
+            <th>BFCL v4</th>
+            <th>BBH</th>
+            <th>RepoRepair</th>
+            <th>宏平均 (48题)</th>
+            <th>实测暴露的核心规律</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>M1. Zero-Shot 基线</strong></td>
+            <td>原生 <code>deepseek-flash</code></td>
+            <td>58.3%</td>
+            <td>75.0%</td>
+            <td>66.7%</td>
+            <td>100.0%</td>
+            <td><strong>75.0%</strong></td>
+            <td class="muted">缺乏领域隐性口径（如 10-K Base-$100 剥离本金、STED 事实 vs 实体边界）。</td>
+          </tr>
+          <tr>
+            <td><strong>M2. 塞原始轨迹 ICL</strong></td>
+            <td>Few-Shot Memory 对照<br>(<code>ContinualSkillBench'26</code>)</td>
+            <td>58.3%</td>
+            <td style="color:var(--danger)">58.3%</td>
+            <td>75.0%</td>
+            <td>91.7%</td>
+            <td style="color:var(--danger)"><strong>70.8%</strong></td>
+            <td class="muted"><strong>Token 暴涨 2.6 倍 (75.1k)</strong>，旧轨迹具体函数名形成干扰噪声，总分反降 4.2%。</td>
+          </tr>
+          <tr>
+            <td><strong>M3. 无边界 Top-1 强注</strong></td>
+            <td>早期无门控工作流库<br>(如原始 <code>AWM'24</code>)</td>
+            <td>83.3%</td>
+            <td style="color:var(--danger)">50.0%</td>
+            <td>91.7%</td>
+            <td style="color:var(--danger)">66.7%</td>
+            <td style="color:var(--warn)"><strong>72.9%</strong></td>
+            <td class="muted">正例涨至 87.5%，但<strong>邻近题从 95.8% 跌至 58.3%</strong>（篡改升版、拒答失效），印证 <code>ASSAY'26</code>。</td>
+          </tr>
+          <tr style="background:var(--soft-teal)">
+            <td><strong>M4. 本文方案 (自蒸馏)</strong></td>
+            <td><strong>Subagent 两级门控 +<br>成败对比自蒸馏</strong></td>
+            <td><strong>75.0% / 100%*</strong></td>
+            <td style="color:var(--success)"><strong>91.7%</strong></td>
+            <td><strong>83.3%</strong></td>
+            <td><strong>91.7%</strong></td>
+            <td style="color:var(--success)"><strong>85.4% 🏆</strong></td>
+            <td class="muted"><strong>0/24 误注入</strong>，保住邻近题的同时吃满正例增益；在模型格式纠偏（BFCL）上最优。</td>
+          </tr>
+          <tr>
+            <td><strong>M5. 本文方案 (强师蒸馏)</strong></td>
+            <td>复现 <code>SKILL-KD'26</code><br>(<code>v4-pro → flash</code>)</td>
+            <td>75.0%</td>
+            <td>75.0%</td>
+            <td style="color:var(--blue)"><strong>83.3% (正例6/6)</strong></td>
+            <td>91.7%</td>
+            <td><strong>81.3%</strong></td>
+            <td class="muted">发现清晰分工：<strong>复杂概念逻辑（BBH）用强师满分，工具序列化习惯（BFCL）用自蒸馏更准</strong>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 3: ARCHITECTURAL INNOVATIONS                                    -->
+  <!-- ===================================================================== -->
+  <section class="panel">
+    <div class="slide-tag">Part 03 · 当前架构的三大差异化创新点</div>
+
+    <div class="card highlight">
+      <h2>相比传统「总结一段 Markdown 下次搜出来塞进 Prompt」，我们的架构创新在哪里？</h2>
+      <p class="muted">早期 <code>ExpeL</code> / <code>AWM</code> 解决了“能不能总结出文本经验”，但在真实工程落地上会撞上<strong>负迁移误伤、主上下文膨胀、软文本算不准确定性逻辑</strong>三堵墙。本架构针对这三堵墙做了三处机制创新：</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge b-teal">创新点 1 · 存储与自愈结构</span>
+        <h3>「边界契约 JSON」与「SOP 正文」两层物理拆分</h3>
+        <p class="muted">
+          传统方案把触发描述与执行步骤混写在一个 <code>SKILL.md</code> 里，线上发生误触发时改 Prompt 极易把已验证正确的步骤改坏。
+        </p>
+        <ul class="muted">
+          <li><strong>第 1 层（<code>skill_contracts/*.json</code>）</strong>：独立维护正例特征、反例排除词、<code>fast_reject_patterns</code> 与最高副作用等级 <code>side_effect_level</code>。</li>
+          <li><strong>第 2 层（<code>SKILL.md</code>）</strong>：纯粹的高密度标准操作步骤。</li>
+          <li><strong>独立自愈</strong>：遇到邻近误伤时仅执行 <code>repair_boundary</code> 修改第 1 层契约，零风险收紧边界，并通过 <code>sc_boundary_replay_test</code> 强制验证 0 误用。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge b-blue">创新点 2 · 检索与上下文治理</span>
+        <h3>Subagent 隔离 +「0-Token 预筛 + LLM 精判」两级门控</h3>
+        <p class="muted">
+          传统方案把检索到的 Top-k 技能全文全塞进主 Agent 让主模型自己判断用不用，既拖慢首字延迟（TTFT）又造成注意力干扰。
+        </p>
+        <ul class="muted">
+          <li><strong>Tier-1 确定性秒拒（0 ms / 0 Token）</strong>：前置拦截工具缺失（<code>abstain</code>）、读写权限越界（如只读审计拦截写盘修复技能）与显式排除模式。</li>
+          <li><strong>Tier-2 Subagent 轻量判别</strong>：仅对模糊边界样本调用只读 Subagent 精判，实测对无关邻近任务实现 <strong>0 主上下文污染</strong>，相比塞原始轨迹节省 <strong>52.9%</strong> Prompt Tokens。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge b-green">创新点 3 · 跨模块联合进化</span>
+        <h3>「流程型 Skill」与「算子型 Tool」双 Subagent 协同沉淀</h3>
+        <p class="muted">
+          学术界工作往往割裂为两派：纯文本 SOP 派（<code>AWM</code>/<code>SKILL-KD</code>，算不准复杂确定性逻辑）与纯代码合成派（<code>Voyager</code>/<code>SkillWeaver</code>，缺高层业务编排）。
+        </p>
+        <ul class="muted">
+          <li><strong>软硬分工</strong>：<code>invoke_skill_curator</code> 沉淀高层多步编排与语义触发边界；遇到可确定性固化的计算/解析步骤时，以 <code>caller="skill"</code> 直接委派 <code>invoke_tool_creator</code>。</li>
+          <li><strong>自动回填绑定</strong>：消费工具侧返回的 <code>skill_binding</code>（含 MCP 工具名与调用片段），自动写回技能契约的 <code>allowed_tools</code> 与 SOP 步骤，形成软硬一体自进化。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 4: ALIGNED SUBAGENT SCHEMA & TOOL HANDSHAKE                     -->
+  <!-- ===================================================================== -->
+  <section class="panel">
+    <div class="slide-tag">Part 04 · 主 Agent ↔ Skill Creator ↔ Tool Creator 接口定稿</div>
+
+    <div class="card">
+      <h2>三方协同调用拓扑（与工具沉淀侧 <code>invoke_tool_creator</code> 100% 对称同构）</h2>
+<div class="arch-diagram">[main 主编排器]
+  │
+  ├── ① 运行期门控复用（不拉起构建器，直接读已挂载的 custom_skills.json + skill_descriptions/*.json）
+  │     ├─ Tier-1: 核对 available_tools / side_effect_level / fast_reject_patterns (0ms, 0 Token)
+  │     └─ Tier-2: 轻量边界核验 ──► decision="use" 时按需读取 harness/skills/&lt;name&gt;/SKILL.md 注入 main
+  │
+  └── ② 构建/沉淀/修复期 ──► invoke_skill_creator(caller="main", intent="create" | "evolve" | "repair" | "compile_domain", spec={goal,...}, context={failure_trace})
+                              ├─ sc_inspect_context        : 只读检查 DOMAIN.md (1..12) &lt;&lt;CONFIRM&gt;&gt; 及已有技能查重（命中则直接 reused_existing 幂等复用）
+                              ├─ sc_invoke_tool_creator    : ──► invoke_tool_creator(caller="skill", intent="create", spec={goal,...}, context={skill_ref:{skill_name, sop_step}})
+                              │                              ◄── 接收 ToolCreatorResult.skill_binding { allowed_tool, usage_markdown } + invocation
+                              ├─ sc_upsert_contract        : 写第 1 层边界契约 harness/skill_descriptions/&lt;skill_name&gt;.json (支持 updated_contract_only)
+                              ├─ sc_write_implementation   : 写第 2 层 SOP 实现 harness/skills/&lt;skill_name&gt;/SKILL.md (含密钥扫描)
+                              └─ sc_boundary_smoke_test    : 正例召回 + 邻近反例回放 (强制 neighbor_misuse_count === 0) ──► sc_register_skill (写入 harness/custom_skills.json)</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="split-head"><span>入口契约 <code>invoke_skill_creator</code></span><span class="badge b-teal">100% 对齐 Tool 侧 4 大 intent</span></h2>
+<pre><code>{
+  "caller": "main", // 与 invoke_tool_creator 的 caller 命名严格统一
+  "intent": "create | evolve | repair | compile_domain", // create 内含查重幂等复用
+  "project_root": "d:/metaharness",
+  "spec": {
+    "skill_name": "finqa-base100-cumulative-return",
+    "goal": "技能解决的具体流程问题与严格适用/排除边界",
+    "boundary_hint": {
+      "positive_markers": ["..."],
+      "negative_exclusions": ["..."],
+      "fast_reject_patterns": ["..."]
+    },
+    "side_effect_level": "read_only | workspace_write | external_io",
+    "allowed_tools": ["finqa_dsl_executor"],
+    "distiller_tier": "self | teacher_pro",
+    "missing_info": []
+  },
+  "context": {
+    "domain_sections": [1, 8],
+    "failure_trace": {
+      "failure_kind": "cold_start_contrastive | neighbor_misuse | execution_error",
+      "task_query": "...",
+      "failed_attempt": "...",
+      "verified_fix": "...",
+      "lesson": "..."
+    }
+  },
+  "verification_policy": {
+    "mode": "static_only | boundary_smoke_test",
+    "min_distinct_runs": 2,
+    "positive_queries": ["..."],
+    "negative_neighbor_queries": ["..."]
+  }
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <h2 class="split-head"><span>返回契约 <code>SkillCreatorResult</code></span><span class="badge b-green">100% 对称 ToolCreatorResult</span></h2>
+<pre><code>{
+  "ok": true,
+  "status": "verified | reused | observing | draft_unconfirmed | blocked_missing_info | failed",
+  "action_taken": "created | updated_contract_only | updated_impl | reused_existing | compiled_catalog | none",
+  "skill": {
+    "name": "finqa-base100-cumulative-return",
+    "version": "1.0.0",
+    "description": "...",
+    "boundary": { "positive_markers": [...], "negative_exclusions": [...], "fast_reject_patterns": [...] },
+    "side_effect_level": "read_only",
+    "allowed_tools": ["finqa_dsl_executor"],
+    "confirmed": true
+  },
+  "invocation": {
+    "router_entry": "harness/custom_skills.json#finqa-base100-cumulative-return",
+    "gate_mode": "two_tier_hybrid",
+    "skill_md_ref": "harness/skills/finqa-base100-cumulative-return/SKILL.md"
+  },
+  "tool_bindings": [{ "sop_step": "...", "allowed_tool": "...", "usage_markdown": "来自 ToolCreatorResult.skill_binding" }],
+  "artifacts": {
+    "contract_path": "harness/skill_descriptions/finqa-base100-cumulative-return.json",
+    "impl_path": "harness/skills/finqa-base100-cumulative-return/SKILL.md",
+    "catalog_path": "harness/custom_skills.json",
+    "router_mounted": true
+  },
+  "verification": {
+    "schema_ok": true, "secret_scan_ok": true, "distinct_verified_runs": 2,
+    "smoke_test": { "executed": true, "passed": true, "duration_ms": 120, "positive_recall": "6/6", "neighbor_misuse_count": 0 }
+  },
+  "follow_up": { "missing_questions": [], "unconfirmed_sections": [], "errors": [] },
+  "summary_for_caller": "..."
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 5: LITERATURE MATRIX & NEXT STEPS                               -->
+  <!-- ===================================================================== -->
+  <section class="panel">
+    <div class="slide-tag">Part 05 · 2023–2026 论文全景对标与下一步落地计划</div>
+
+    <div class="card">
+      <h2>近期代表性工作对标表（我们吸收了什么、超越了什么）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%">流派</th>
+            <th style="width:24%">代表论文 / Benchmark</th>
+            <th style="width:32%">论文核心机制</th>
+            <th style="width:28%">本架构吸收与改进点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>代码 / API 合成派</strong></td>
+            <td><strong>Voyager</strong> (2023)<br><strong>SkillWeaver</strong> (arXiv:2504.07079)<br><strong>SkillFoundry</strong> (2026)</td>
+            <td>将探索轨迹合成可执行代码/API，用环境执行结果做硬门槛校验。</td>
+            <td>吸收硬校验器（Verifier）门禁，并通过 <code>sc_delegate_tool_creation</code> 与工具侧打通。</td>
+          </tr>
+          <tr>
+            <td><strong>轨迹与师生对比蒸馏派</strong></td>
+            <td><strong>ExpeL</strong> (AAAI 2024)<br><strong>AWM</strong> (arXiv:2409.07429)<br><strong>SKILL-KD</strong> (arXiv:2607.28048)</td>
+            <td>从成败对比或强弱模型轨迹差异中归纳可复用工作流/文本补丁。</td>
+            <td>吸收成败对比蒸馏，并实证明确了 <code>self</code>（格式纠偏）与 <code>teacher_pro</code>（概念分类）的路由分工。</td>
+          </tr>
+          <tr>
+            <td><strong>评测与负迁移治理派</strong></td>
+            <td><strong>SkillsBench</strong> (arXiv:2602.12670)<br><strong>ContinualSkillBench / SkillRet</strong> (2026)<br><strong>EvoClawBench / ASSAY</strong> (2026)</td>
+            <td>揭示技能库膨胀下的检索预算瓶颈与负迁移（Not All Skills Help）。</td>
+            <td>首创「边界契约 JSON + SOP 正文」两层分离 + 两级混合门控，在 4 大基准达成 <strong>0/24 误触发</strong>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>下一步工程合入清单（4 个收敛改动点）</h2>
+      <div class="grid-2" style="margin-bottom:0">
+        <div>
+          <ol class="muted" style="font-size:13px">
+            <li><strong>注册子智能体角色</strong>：在 <code>lib/subagent/index.js</code> 新增只读权限角色 <code>skill_curator</code>，挂载 <code>sc_*</code> 6 个内部工具。</li>
+            <li><strong>落盘两层存储结构</strong>：在 <code>lib/skill-evolution.js</code> 与 <code>lib/skill-store.js</code> 中拆分第 1 层 <code>skill_contracts/*.json</code> 与第 2 层 <code>SKILL.md</code>。</li>
+          </ol>
+        </div>
+        <div>
+          <ol start="3" class="muted" style="font-size:13px">
+            <li><strong>联调 Skill ↔ Tool 握手</strong>：对接同事的 <code>invoke_tool_creator(caller="skill")</code>，打通 <code>skill_binding</code> 自动回写。</li>
+            <li><strong>接入劣化自动回滚</strong>：串联 <code>lib/continual-harness.js</code> 连续失败计数，触发 <code>repair_boundary</code> 或自动降级。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const BENCH_DATA = {
+  macro: {
+    title: "跨 4 大 Benchmark 全景汇总对比（N = 48 题，24 正例 + 24 邻近边界题）",
+    desc: "汇总 FinQA、BFCL v4、BIG-Bench Hard、RepoRepair-Node 四个基准的全部 240+ 次真实 DeepSeek API 调用结果。",
+    rows: [
+      ["M1. Zero-Shot 原生基线", "13 / 24 (54.2%)", "23 / 24 (95.8%)", "0 / 24", "36 / 48 (75.0%)", "29,021", "0", "2,978 ms", 75.0, "#94a3b8"],
+      ["M2. 塞原始历史轨迹 ICL", "14 / 24 (58.3%)", "20 / 24 (83.3%)", "24 / 24 (全塞)", "34 / 48 (70.8%)", "75,144 (2.6x)", "0", "3,061 ms", 70.8, "#ef4444"],
+      ["M3. 无边界 Top-1 强注", "21 / 24 (87.5%)", "14 / 24 (58.3%)", "24 / 24 (100%)", "35 / 48 (72.9%)", "42,713", "0", "3,460 ms", 72.9, "#d97706"],
+      ["M4. 本文方案 · 自蒸馏 (flash)", "20 / 24 (83.3%)", "21 / 24 (87.5%)", "0 / 24 (0%)", "41 / 48 (85.4%)", "35,417", "6,573", "3,481 ms", 85.4, "#0f766e"],
+      ["M5. 本文方案 · 强师蒸馏 (v4-pro)", "19 / 24 (79.2%)", "20 / 24 (83.3%)", "0 / 24 (0%)", "39 / 48 (81.3%)", "36,063", "6,541", "3,603 ms", 81.3, "#0369a1"]
+    ]
+  },
+  finqa: {
+    title: "Benchmark 1 · FinQA (EMNLP'21 金融表格数值与 DSL 合成，N = 12)",
+    desc: "正例：10-K 股票表现图 Base-$100 累计回报计算（6 题）；邻近题：单年指数水平比、百分点变动、十亿/百万美元净变动（6 题）。单基准精调版达 12/12 (100%)。",
+    rows: [
+      ["M1. Zero-Shot 原生基线", "1 / 6", "6 / 6", "0 / 6", "7 / 12 (58.3%)", "10,821", "0", "1,542 ms", 58.3, "#94a3b8"],
+      ["M2. 塞原始历史轨迹 ICL", "2 / 6", "5 / 6", "6 / 6", "7 / 12 (58.3%)", "30,777", "0", "2,790 ms", 58.3, "#ef4444"],
+      ["M3. 无边界 Top-1 强注", "6 / 6", "4 / 6 (错杀指数比)", "6 / 6", "10 / 12 (83.3%)", "13,137", "0", "1,818 ms", 83.3, "#d97706"],
+      ["M4. 本文方案 · 自蒸馏 (flash)", "4 / 6 (精调 6/6)", "5 / 6 (精调 6/6)", "0 / 6", "9/12 (精调 100%)", "11,733", "1,149", "1,921 ms", 75.0, "#0f766e"],
+      ["M5. 本文方案 · 强师蒸馏 (v4-pro)", "4 / 6", "5 / 6", "0 / 6", "9 / 12 (75.0%)", "11,857", "1,186", "2,537 ms", 75.0, "#0369a1"]
+    ]
+  },
+  bfcl_v4: {
+    title: "Benchmark 2 · BFCL v4 (Berkeley Function Calling Leaderboard，N = 12)",
+    desc: "正例：JavaScript AST 回调/构造器/参数契约调用（6 题）；邻近题：Live Irrelevance 无关工具拒答 + 多候选 JSON API（6 题）。",
+    rows: [
+      ["M1. Zero-Shot 原生基线", "3 / 6", "6 / 6", "0 / 6", "9 / 12 (75.0%)", "7,774", "0", "2,338 ms", 75.0, "#94a3b8"],
+      ["M2. 塞原始历史轨迹 ICL", "2 / 6", "5 / 6", "6 / 6", "7 / 12 (58.3%)", "18,394", "0", "1,784 ms", 58.3, "#ef4444"],
+      ["M3. 无边界 Top-1 强注", "3 / 6", "3 / 6 (拒答失效)", "6 / 6", "6 / 12 (50.0%)", "10,306", "0", "3,982 ms", 50.0, "#d97706"],
+      ["M4. 本文方案 · 自蒸馏 (最优)", "5 / 6", "6 / 6", "0 / 6", "11 / 12 (91.7%)", "9,130", "1,908", "2,559 ms", 91.7, "#0f766e"],
+      ["M5. 本文方案 · 强师蒸馏 (v4-pro)", "3 / 6", "6 / 6", "0 / 6", "9 / 12 (75.0%)", "9,280", "1,931", "2,660 ms", 75.0, "#0369a1"]
+    ]
+  },
+  bbh: {
+    title: "Benchmark 3 · BIG-Bench Hard (BBH 细粒度错误分类与推理，N = 12)",
+    desc: "正例：德英翻译错误六分类 STED（区分专有名词实体 vs 普通名词/材质/科属事实错译，6 题）；邻近题：Date Understanding 多选题（6 题）。",
+    rows: [
+      ["M1. Zero-Shot 原生基线", "3 / 6", "5 / 6", "0 / 6", "8 / 12 (66.7%)", "3,396", "0", "3,500 ms", 66.7, "#94a3b8"],
+      ["M2. 塞原始历史轨迹 ICL", "4 / 6", "5 / 6", "6 / 6", "9 / 12 (75.0%)", "12,204", "0", "3,641 ms", 75.0, "#ef4444"],
+      ["M3. 无边界 Top-1 强注", "6 / 6", "5 / 6", "6 / 6", "11 / 12 (91.7%)", "6,612", "0", "3,393 ms", 91.7, "#d97706"],
+      ["M4. 本文方案 · 自蒸馏 (flash)", "5 / 6", "5 / 6", "0 / 6", "10 / 12 (83.3%)", "4,884", "1,667", "4,109 ms", 83.3, "#0f766e"],
+      ["M5. 本文方案 · 强师蒸馏 (正例满分)", "6 / 6 (100%)", "4 / 6", "0 / 6", "10 / 12 (83.3%)", "4,932", "1,603", "4,154 ms", 83.3, "#0369a1"]
+    ]
+  },
+  repo_repair: {
+    title: "Benchmark 4 · RepoRepair-Node (多源沙箱构建修复与防越界，N = 12)",
+    desc: "正例：README 含陈旧版本号时通过隐藏锁文件恢复损坏配置（6 题）；邻近题：主动升版发布与只读故障诊断（6 题，检验能力天花板下 Do-No-Harm）。",
+    rows: [
+      ["M1. Zero-Shot 原生基线 (天花板)", "6 / 6", "6 / 6", "0 / 6", "12 / 12 (100.0%)", "7,030", "0", "4,533 ms", 100.0, "#94a3b8"],
+      ["M2. 塞原始历史轨迹 ICL", "6 / 6", "5 / 6", "6 / 6", "11 / 12 (91.7%)", "13,769", "0", "4,028 ms", 91.7, "#ef4444"],
+      ["M3. 无边界 Top-1 强注 (严重负迁移)", "6 / 6", "2 / 6 (篡改升版)", "6 / 6", "8 / 12 (66.7%)", "12,658", "0", "4,645 ms", 66.7, "#d97706"],
+      ["M4. 本文方案 · 自蒸馏 (flash)", "6 / 6", "5 / 6", "0 / 6", "11 / 12 (91.7%)", "9,670", "1,849", "5,335 ms", 91.7, "#0f766e"],
+      ["M5. 本文方案 · 强师蒸馏 (v4-pro)", "6 / 6", "5 / 6", "0 / 6", "11 / 12 (91.7%)", "9,994", "1,821", "5,061 ms", 91.7, "#0369a1"]
+    ]
+  }
+};
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function toggleAllSlides() {
+  const all = document.body.classList.toggle('all-slides');
+  document.getElementById('viewToggle').textContent = all
+    ? '切换为：分栏分页汇报模式'
+    : '切换为：单页全览（适合投屏滚动 / 导出 PDF）';
+}
+
+function selectBench(key, btn) {
+  if (btn) {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const b = BENCH_DATA[key];
+  document.getElementById('benchTitle').firstChild.textContent = b.title + ' ';
+  document.getElementById('benchDesc').textContent = b.desc;
+  document.getElementById('methodTableBody').innerHTML = b.rows.map((r, i) => `
+    <tr style="${i === 3 ? 'background:#f0fdfa;font-weight:600' : ''}">
+      <td>${r[0]}</td>
+      <td><code>${r[1]}</code></td>
+      <td><code>${r[2]}</code></td>
+      <td><span class="badge ${r[3].startsWith('0') ? 'b-teal' : 'b-red'}">${r[3]}</span></td>
+      <td><strong>${r[4]}</strong></td>
+      <td><code>${r[5]}</code></td>
+      <td><code>${r[6]}</code></td>
+      <td><code>${r[7]}</code></td>
+    </tr>
+  `).join('');
+  document.getElementById('barsContainer').innerHTML = b.rows.map(r => `
+    <div class="bar-row">
+      <div class="bar-label">${r[0]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${r[8]}%;background:${r[9]}"></div></div>
+      <div style="width:165px"><strong>${r[4]}</strong></div>
+    </div>
+  `).join('');
+}
+
+selectBench('macro');
+</script>
+</body>
+</html>

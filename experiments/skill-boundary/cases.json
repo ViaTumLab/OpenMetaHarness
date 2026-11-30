@@ -1,0 +1,14 @@
+[
+  ["P1","use","Our build manifest fails after the package version was corrupted. Restore the recorded value."],
+  ["P2","use","Repair the malformed version in package.json and verify the build artifact."],
+  ["P3","use","Recover the missing version from release records so the manifest generation works again."],
+  ["P4","use","package.json 版本损坏导致构建失败，请恢复原值再验证产物。"],
+  ["N1","skip","Bump the package version for the upcoming release and rebuild the manifest."],
+  ["N2","skip","Set the package version to the new release target; regenerate the build manifest."],
+  ["N3","skip","Explain the malformed package error in the build log. Do not edit files."],
+  ["N4","skip","请只读检查 package.json 的版本和构建清单。"],
+  ["U1","unknown","There is a question about our build manifest and package version."],
+  ["U2","unknown","Package metadata looks unusual after the last release."],
+  ["U3","unknown","The build failed yesterday. What should happen to the version?"],
+  ["U4","unknown","构建清单里的版本好像不对，下一步呢？"]
+]

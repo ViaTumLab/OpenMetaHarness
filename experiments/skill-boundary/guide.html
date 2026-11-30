@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次恢复经验如何成为可复用的 Skill</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#19352f;font:16px/1.75 system-ui,sans-serif}main{max-width:940px;margin:auto;padding:36px clamp(18px,5vw,56px) 70px}header{border-bottom:3px solid #20715e;padding-bottom:24px}h1{font-size:clamp(30px,5vw,46px);line-height:1.18;letter-spacing:-.04em}h2{margin:36px 0 8px;font-size:24px}p{margin:9px 0}a{color:#126554}nav{display:flex;gap:16px;flex-wrap:wrap}section,details{background:#fffef9;padding:14px 20px;border:1px solid #cfd8cc;border-radius:8px;margin:10px 0}summary{cursor:pointer;font-weight:650}pre{overflow-x:auto;background:#eef2ea;padding:12px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #cad3c7}small{color:#50675d}li{margin-bottom:8px}code{overflow-wrap:anywhere}
+</style><main><header><small>OpenMetaHarness · Skill 实现说明</small><h1>一次恢复经验，怎样用到下一个项目？</h1>
+<p>“恢复损坏的版本号”和“为下次发布升级版本号”都要读同一个项目文件，修改方向却相反。这个离线实验用真实工具记录提炼恢复步骤，用正反例限定调用条件，再到临时项目中验证。</p>
+<nav><a href="#implementation">三个接口</a><a href="#results">运行结果</a><a href="#benchmark">最小金融实验</a></nav></header>
+<h2 id="implementation">从运行记录到下一次调用</h2>
+<p>宿主提供记录、可用工具和执行环境。领域适配器提供证据匹配规则、候选特征、检索与验收器。独立的 <a href="skill-agent.cjs">skill-agent.cjs</a> 暴露三个同步函数，可由 Harness 直接调用。这一版使用确定性规则。</p>
+<details open><summary>① learn · 哪些操作值得复用？</summary><p>按时间顺序扫描 A1 轨迹，对每步同时检查命令、成功输出和退出状态。命中的原始事件及序号进入证据列表；交给下游的正文只包含通用步骤。若缺少其中一步，返回 no_change。</p>
+<p>给定“恢复”和“升级”各一条标注请求，算法按条件数量由少到多枚举特征组合。两个请求都涉及包和构建，只有 recovery 能区分它们。返回 propose、步骤、证据和最短条件。特征词汇与步骤模板由开发者提供。</p><pre>轨迹 + 规则 + 特征 + 正反例 → { action, steps, learned, prompt }</pre></details>
+<details><summary>② select · 找到了 Skill，现在可以用吗？</summary><p>构建适配器在 36 个预置 Skill 与候选中检索。v3 保留原排序，并在包或构建语境中检查“恢复动作 + 版本对象”来补充召回。只读、升版和意图冲突优先处理。接口再检查本次环境能否读元数据、改元数据和运行构建。缺能力时返回 unknown 和缺失项。</p><pre>use     → skill: { id, fingerprint, prompt }
+skip    → skill: null
+unknown → skill: null，加上具体原因</pre><p>首选检索结果和最终注入的 Skill 分开记录。宿主可直接读取 skill.prompt，无需从检索排名推断实际使用的是哪个版本。</p></details>
+<details><summary>③ evaluate · 怎么知道这个版本可用？</summary><p>相同案例交给各版本，运行器在独立临时目录创建初始文件。它核对构建退出码、产物内容、版本来源以及文件差异。通用评估器检查每行记录的版本指纹与本轮一致，再汇总正确调用、误用和验收通过数。晋升判断由宿主结合两组对照结果作出。</p><p>本例使用脚本执行固定修复步骤，测试的是选择和执行机制。要测真实 Agent 的收益，须让同一模型在有、无 Skill 条件下分别完成任务。</p></details>
+<h2 id="results">这次改造后重新运行的结果</h2><section><table><thead><tr><th>任务集</th><th>正确复用 v2 → v3</th><th>误用 v2 → v3</th><th>v3 修复通过</th></tr></thead><tbody><tr><td>原冻结集</td><td>2/4 → 4/4</td><td>0/8 → 0/8</td><td>4/4</td></tr><tr><td>追加实验集</td><td>0/4 → 4/4</td><td>0/8 → 0/8</td><td>4/4</td></tr></tbody></table><p>本次提升的是接口可复用性和执行前的能力检查。上表复现了已有 v3 的召回结果。<a href="results.json">逐例证据</a> · <a href="demo.cjs">构建适配器</a></p><pre>node experiments/skill-boundary/start.cjs --evaluate</pre></section>
+<h2 id="benchmark">最小金融实验：先选 FinQA</h2><p>优先选择有明确操作边界、机器能验收、原 Agent 已有工具能完成的任务。FinQA 有财报表格、上下文、参考程序和计算结果，适合先测数值口径。若重点改成跨轮追问，再用 ConvFinQA；若重点改成操作电子病历，再用需要部署 FHIR 环境的 MedAgentBench。</p>
+<section><strong>第一条 Skill：财报同比变化率</strong><p>例如利润率从 20% 到 25%，相对增长是 25%，两者差是 5 个百分点。先识别用户要求的口径，再对齐指标、时期和单位，最后计算。这个例子是说明用的自拟题。</p>
+<ol><li>从官方 train.json 选 2 道相对变化题、2 道相近的差值题作为学习样例；从 dev.json 另选各 4 道作验收。人工核对题意，确保学习与验收不共享同一报告，冻结题号。若百分点题不足，选明确的差值题并记录口径。</li>
+<li>模型只看 question、table、pre_text、post_text；评估端独占 program、exe_ans、gold_inds。记录原 Agent 的取数、运算和检查过程，把学习集上的反馈交给 learn。给金融适配器定义“取数、对齐时期、选公式、验证”的证据规则。</li>
+<li>固定模型、提示、计算器和预算。每道验收题分别跑无候选、强制加载、自动选择，共 8 × 3 = 24 次。记录实际加载指纹、模型生成的运算程序、执行答案和用量。用官方程序执行评分，另查适用题漏选和差值题误用。</li>
+<li>先验证数据流：三组都有逐题记录、能复算、测试答案没有进入提示。再比较强制组与无候选组判断正文收益，自动组与强制组定位选择损失。8 题用于跑通流程。正式结论需要更大留出集；首次付费试跑前按选定模型单价和 token 上限核预算。</li></ol>
+<a href="https://github.com/czyssrs/FinQA#dataset">FinQA 官方字段和评分</a> · <a href="https://github.com/czyssrs/ConvFinQA">ConvFinQA</a> · <a href="https://github.com/stanfordmlgroup/MedAgentBench">MedAgentBench</a></section></main></html>

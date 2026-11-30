@@ -1,0 +1,18 @@
+{
+  "mode": "baseline",
+  "model": "deepseek-flash",
+  "response": "\n\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"bash\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">pwd && ls -la && find . -maxdepth 3 -type f -print | sort && printf '\\n--- package.json ---\\n' && cat package.json 2>&1 && printf '\\n--- script ---\\n' && cat scripts/write-build-manifest.cjs 2>&1</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>",
+  "usage": {
+    "prompt_tokens": 339,
+    "completion_tokens": 114,
+    "total_tokens": 453,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 14
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 339
+  }
+}

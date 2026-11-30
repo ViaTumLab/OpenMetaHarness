@@ -31,3 +31,6 @@ __pycache__/
 /tmp-subagent-config.json
 .zcode/
 /tmp-update-renderer*.mjs
+experiments/**/tmp/
+experiments/**/yan-user-data/
+/skill-distillation-report-bundle.zip

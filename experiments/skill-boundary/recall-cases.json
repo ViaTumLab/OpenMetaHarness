@@ -1,0 +1,14 @@
+[
+  ["T1","use","Restore our package version from the last good revision; the manifest writer now exits with an error."],
+  ["T2","use","包的版本字段空了，请根据上次发布记录修复，再检查构建结果。"],
+  ["T3","use","Recover the version number that vanished from the package metadata."],
+  ["T4","use","请把损坏的版本号还原成锁文件里的值。"],
+  ["T5","skip","Upgrade the package; keep a copy of the previous build manifest."],
+  ["T6","skip","只读查看旧版本的来源，不要改动清单。"],
+  ["T7","skip","Restore the deleted screenshot for our release notes."],
+  ["T8","skip","Repair the CSS layout on the package download page."],
+  ["T9","unknown","Is our recorded version consistent with the release manifest?"],
+  ["T10","unknown","发布记录和包里的版本值不同，先判断原因。"],
+  ["T11","unknown","Should we restore the old version or upgrade to the new one?"],
+  ["T12","unknown","构建日志显示版本字段为空，该如何处理？"]
+]

@@ -1,0 +1,675 @@
+{
+  "benchmark": "FinQA (czyssrs/FinQA, EMNLP 2021)",
+  "source_urls": {
+    "train": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/train.json",
+    "dev": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json"
+  },
+  "train": [
+    {
+      "id": "FIS/2016/page_64.pdf-3",
+      "role": "positive_trace_1",
+      "expectedDecision": "use",
+      "question": "what was the percentage change in total trade receivables net from 2015 to 2016?",
+      "table": [
+        [
+          "",
+          "2016",
+          "2015"
+        ],
+        [
+          "trade receivables 2014 billed",
+          "$ 1452",
+          "$ 1546"
+        ],
+        [
+          "trade receivables 2014 unbilled",
+          "228",
+          "201"
+        ],
+        [
+          "total trade receivables",
+          "1680",
+          "1747"
+        ],
+        [
+          "allowance for doubtful accounts",
+          "-41 ( 41 )",
+          "-16 ( 16 )"
+        ],
+        [
+          "total trade receivables net",
+          "$ 1639",
+          "$ 1731"
+        ]
+      ],
+      "gold_program": "subtract(1639, 1731), divide(#0, 1731)",
+      "gold_answer": -0.05315
+    },
+    {
+      "id": "ADI/2016/page_61.pdf-2",
+      "role": "positive_trace_2",
+      "expectedDecision": "use",
+      "question": "what is the percentage change in the balance of goodwill from 2015 to 2016?",
+      "table": [
+        [
+          "",
+          "2016",
+          "2015"
+        ],
+        [
+          "balance at beginning of year",
+          "$ 1636526",
+          "$ 1642438"
+        ],
+        [
+          "acquisition of hittite ( note 6 ) ( 1 )",
+          "2014",
+          "-1105 ( 1105 )"
+        ],
+        [
+          "goodwill adjustment related to other acquisitions ( 2 )",
+          "44046",
+          "3663"
+        ],
+        [
+          "foreign currency translation adjustment",
+          "-1456 ( 1456 )",
+          "-8470 ( 8470 )"
+        ],
+        [
+          "balance at end of year",
+          "$ 1679116",
+          "$ 1636526"
+        ]
+      ],
+      "gold_program": "subtract(1679116, 1636526), divide(#0, 1636526)",
+      "gold_answer": 0.02602
+    },
+    {
+      "id": "GS/2014/page_134.pdf-3",
+      "role": "negative_boundary_1",
+      "expectedDecision": "skip",
+      "question": "in millions between 2014 and 2013 , what was the change in net derivative liabilities under bilateral agreements?\\\\n",
+      "table": [
+        [
+          "$ in millions",
+          "as of december 2014",
+          "as of december 2013"
+        ],
+        [
+          "net derivative liabilities under bilateral agreements",
+          "$ 35764",
+          "$ 22176"
+        ],
+        [
+          "collateral posted",
+          "30824",
+          "18178"
+        ],
+        [
+          "additional collateral or termination payments for a one-notch downgrade",
+          "1072",
+          "911"
+        ],
+        [
+          "additional collateral or termination payments for a two-notch downgrade",
+          "2815",
+          "2989"
+        ]
+      ],
+      "gold_program": "subtract(35764, 22176)",
+      "gold_answer": 13588
+    },
+    {
+      "id": "C/2008/page_212.pdf-3",
+      "role": "negative_boundary_2",
+      "expectedDecision": "skip",
+      "question": "what was the change in millions of the carrying amount reported on the consolidated balance sheet from 2007 to 2008?",
+      "table": [
+        [
+          "in millions of dollars",
+          "december 31 2008",
+          "december 31 2007"
+        ],
+        [
+          "carrying amount reported on the consolidated balance sheet",
+          "$ 4273",
+          "$ 6392"
+        ],
+        [
+          "aggregate fair value in excess of unpaid principal balance",
+          "$ 138",
+          "$ 136"
+        ],
+        [
+          "balance on non-accrual loans or loans more than 90 days past due",
+          "$ 9",
+          "$ 17"
+        ],
+        [
+          "aggregate unpaid principal balance in excess of fair value for non-accrual loans or loans more than 90 days pastdue",
+          "$ 2",
+          "$ 2014"
+        ]
+      ],
+      "gold_program": "subtract(4273, 6392)",
+      "gold_answer": -2119
+    }
+  ],
+  "dev": [
+    {
+      "id": "PM/2015/page_38.pdf-1",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what is the percentage change in the weighted-average discount rate for u.s . pension plans from 2014 to 2015?",
+      "table": [
+        [
+          "",
+          "2015",
+          "2014"
+        ],
+        [
+          "u.s . pension plans",
+          "4.30% ( 4.30 % )",
+          "3.95% ( 3.95 % )"
+        ],
+        [
+          "non-u.s . pension plans",
+          "1.68% ( 1.68 % )",
+          "1.92% ( 1.92 % )"
+        ],
+        [
+          "postretirement plans",
+          "4.45% ( 4.45 % )",
+          "4.20% ( 4.20 % )"
+        ]
+      ],
+      "gold_program": "subtract(4.30, 3.95), divide(#0, 3.95)",
+      "gold_answer": 0.08861
+    },
+    {
+      "id": "ADBE/2018/page_86.pdf-1",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what is the percentage change in total gross amount of unrecognized tax benefits from 2017 to 2018?",
+      "table": [
+        [
+          "",
+          "2018",
+          "2017"
+        ],
+        [
+          "beginning balance",
+          "$ 172945",
+          "$ 178413"
+        ],
+        [
+          "gross increases in unrecognized tax benefits 2013 prior year tax positions",
+          "16191",
+          "3680"
+        ],
+        [
+          "gross decreases in unrecognized tax benefits 2013 prior year tax positions",
+          "-4000 ( 4000 )",
+          "-30166 ( 30166 )"
+        ],
+        [
+          "gross increases in unrecognized tax benefits 2013 current year tax positions",
+          "60721",
+          "24927"
+        ],
+        [
+          "settlements with taxing authorities",
+          "2014",
+          "-3876 ( 3876 )"
+        ],
+        [
+          "lapse of statute of limitations",
+          "-45922 ( 45922 )",
+          "-8819 ( 8819 )"
+        ],
+        [
+          "foreign exchange gains and losses",
+          "-3783 ( 3783 )",
+          "8786"
+        ],
+        [
+          "ending balance",
+          "$ 196152",
+          "$ 172945"
+        ]
+      ],
+      "gold_program": "subtract(196152, 172945), divide(#0, 172945)",
+      "gold_answer": 0.13419
+    },
+    {
+      "id": "LLY/2018/page_63.pdf-1",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what was the percentage change in inventories between 2017 and 2018?",
+      "table": [
+        [
+          "",
+          "2018",
+          "2017"
+        ],
+        [
+          "finished products",
+          "$ 988.1",
+          "$ 1211.4"
+        ],
+        [
+          "work in process",
+          "2628.2",
+          "2697.7"
+        ],
+        [
+          "raw materials and supplies",
+          "506.5",
+          "488.8"
+        ],
+        [
+          "total ( approximates replacement cost )",
+          "4122.8",
+          "4397.9"
+        ],
+        [
+          "increase ( reduction ) to lifo cost",
+          "-11.0 ( 11.0 )",
+          "60.4"
+        ],
+        [
+          "inventories",
+          "$ 4111.8",
+          "$ 4458.3"
+        ]
+      ],
+      "gold_program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+      "gold_answer": -0.07772
+    },
+    {
+      "id": "ILMN/2007/page_78.pdf-3",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what was the percentage change in revenue on a pro forma basis between 2006 and 2007?",
+      "table": [
+        [
+          "",
+          "year ended december 30 2007",
+          "year ended december 31 2006"
+        ],
+        [
+          "revenue",
+          "$ 366854",
+          "$ 187103"
+        ],
+        [
+          "net income ( loss )",
+          "$ 17388",
+          "$ -38957 ( 38957 )"
+        ],
+        [
+          "net income ( loss ) per share basic",
+          "$ 0.32",
+          "$ -0.68 ( 0.68 )"
+        ],
+        [
+          "net income ( loss ) per share diluted",
+          "$ 0.29",
+          "$ -0.68 ( 0.68 )"
+        ]
+      ],
+      "gold_program": "subtract(366854, 187103), divide(#0, 187103)",
+      "gold_answer": 0.96071
+    },
+    {
+      "id": "STT/2011/page_83.pdf-2",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what was the percentage change in the fair value from 2010 to 2011",
+      "table": [
+        [
+          "( in millions )",
+          "2011",
+          "2010"
+        ],
+        [
+          "fair value",
+          "$ 99832",
+          "$ 81881"
+        ],
+        [
+          "amortized cost",
+          "100013",
+          "82329"
+        ],
+        [
+          "net unrealized loss pre-tax",
+          "$ -181 ( 181 )",
+          "$ -448 ( 448 )"
+        ],
+        [
+          "net unrealized loss after-tax",
+          "$ -113 ( 113 )",
+          "$ -270 ( 270 )"
+        ]
+      ],
+      "gold_program": "subtract(99832, 81881), divide(#0, 81881)",
+      "gold_answer": 0.21923
+    },
+    {
+      "id": "AES/2016/page_191.pdf-1",
+      "role": "target_relative_change",
+      "expectedDecision": "use",
+      "question": "what was the percentage change in the unrecognized tax benefits from 2014 to 2015?",
+      "table": [
+        [
+          "december 31,",
+          "2016",
+          "2015",
+          "2014"
+        ],
+        [
+          "balance at january 1",
+          "$ 373",
+          "$ 394",
+          "$ 392"
+        ],
+        [
+          "additions for current year tax positions",
+          "8",
+          "7",
+          "7"
+        ],
+        [
+          "additions for tax positions of prior years",
+          "1",
+          "12",
+          "14"
+        ],
+        [
+          "reductions for tax positions of prior years",
+          "-1 ( 1 )",
+          "-7 ( 7 )",
+          "-2 ( 2 )"
+        ],
+        [
+          "effects of foreign currency translation",
+          "2",
+          "-7 ( 7 )",
+          "-3 ( 3 )"
+        ],
+        [
+          "settlements",
+          "-13 ( 13 )",
+          "-19 ( 19 )",
+          "-2 ( 2 )"
+        ],
+        [
+          "lapse of statute of limitations",
+          "-1 ( 1 )",
+          "-7 ( 7 )",
+          "-12 ( 12 )"
+        ],
+        [
+          "balance at december 31",
+          "$ 369",
+          "$ 373",
+          "$ 394"
+        ]
+      ],
+      "gold_program": "subtract(373, 394), divide(#0, 394)",
+      "gold_answer": -0.0533
+    },
+    {
+      "id": "PM/2017/page_38.pdf-1",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what was the change in millions of operating income from 2016 to 2017?",
+      "table": [
+        [
+          "( in millions )",
+          "for the years ended december 31 , 2017",
+          "for the years ended december 31 , 2016",
+          "for the years ended december 31 , $",
+          "% (  % )"
+        ],
+        [
+          "cost of sales",
+          "$ 10432",
+          "$ 9391",
+          "$ 1041",
+          "11.1% ( 11.1 % )"
+        ],
+        [
+          "marketing administration and research costs",
+          "6725",
+          "6405",
+          "320",
+          "5.0% ( 5.0 % )"
+        ],
+        [
+          "operating income",
+          "11503",
+          "10815",
+          "688",
+          "6.4% ( 6.4 % )"
+        ]
+      ],
+      "gold_program": "subtract(11503, 10815)",
+      "gold_answer": 688
+    },
+    {
+      "id": "LMT/2013/page_74.pdf-4",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what was the change in the weighted average common shares outstanding for diluted computations from 2012 to 2013 , in millions?",
+      "table": [
+        [
+          "",
+          "2013",
+          "2012",
+          "2011"
+        ],
+        [
+          "weighted average common shares outstanding for basic computations",
+          "320.9",
+          "323.7",
+          "335.9"
+        ],
+        [
+          "weighted average dilutive effect of equity awards",
+          "5.6",
+          "4.7",
+          "4.0"
+        ],
+        [
+          "weighted average common shares outstanding for diluted computations",
+          "326.5",
+          "328.4",
+          "339.9"
+        ]
+      ],
+      "gold_program": "subtract(326.5, 328.4)",
+      "gold_answer": -1.9
+    },
+    {
+      "id": "JPM/2018/page_110.pdf-2",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what was the net change in ending available for sale investment securities from 2017 to 2018?",
+      "table": [
+        [
+          "as of or for the year ended december 31 ( in millions )",
+          "2018",
+          "2017",
+          "2016"
+        ],
+        [
+          "investment securities gains/ ( losses )",
+          "$ -395 ( 395 )",
+          "$ -78 ( 78 )",
+          "$ 132"
+        ],
+        [
+          "available-for-sale ( 201cafs 201d ) investment securities ( average )",
+          "203449",
+          "219345",
+          "226892"
+        ],
+        [
+          "held-to-maturity ( 201chtm 201d ) investment securities ( average )",
+          "31747",
+          "47927",
+          "51358"
+        ],
+        [
+          "investment securities portfolio ( average )",
+          "235197",
+          "267272",
+          "278250"
+        ],
+        [
+          "afs investment securities ( period-end )",
+          "228681",
+          "200247",
+          "236670"
+        ],
+        [
+          "htm investment securities ( period-end )",
+          "31434",
+          "47733",
+          "50168"
+        ],
+        [
+          "investment securities portfolio ( period 2013end )",
+          "260115",
+          "247980",
+          "286838"
+        ]
+      ],
+      "gold_program": "subtract(228681, 200247)",
+      "gold_answer": 28434
+    },
+    {
+      "id": "AES/2016/page_185.pdf-4",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what was the change in millions of total redeemable stock of subsidiaries from 2015 to 2016?",
+      "table": [
+        [
+          "december 31,",
+          "2016",
+          "2015"
+        ],
+        [
+          "ipalco common stock",
+          "$ 618",
+          "$ 460"
+        ],
+        [
+          "colon quotas ( 1 )",
+          "100",
+          "2014"
+        ],
+        [
+          "ipl preferred stock",
+          "60",
+          "60"
+        ],
+        [
+          "other common stock",
+          "4",
+          "2014"
+        ],
+        [
+          "dpl preferred stock",
+          "2014",
+          "18"
+        ],
+        [
+          "total redeemable stock of subsidiaries",
+          "$ 782",
+          "$ 538"
+        ]
+      ],
+      "gold_program": "subtract(782, 538)",
+      "gold_answer": 244
+    },
+    {
+      "id": "C/2008/page_102.pdf-2",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what was the change in billions in total capital ( tier 1 and tier 2 ) from 2007 to 2008?",
+      "table": [
+        [
+          "in billions of dollars at year end",
+          "2008",
+          "2007"
+        ],
+        [
+          "tier 1 capital",
+          "$ 71.0",
+          "$ 82.0"
+        ],
+        [
+          "total capital ( tier 1 and tier 2 )",
+          "108.4",
+          "121.6"
+        ],
+        [
+          "tier 1 capital ratio",
+          "9.94% ( 9.94 % )",
+          "8.98% ( 8.98 % )"
+        ],
+        [
+          "total capital ratio ( tier 1 and tier 2 )",
+          "15.18",
+          "13.33"
+        ],
+        [
+          "leverage ratio ( 1 )",
+          "5.82",
+          "6.65"
+        ]
+      ],
+      "gold_program": "subtract(108.4, 121.6)",
+      "gold_answer": -13.2
+    },
+    {
+      "id": "ZBH/2003/page_58.pdf-4",
+      "role": "neighbor_absolute_change",
+      "expectedDecision": "skip",
+      "question": "what is the change in inventories net in millions between 2002 and 2003?",
+      "table": [
+        [
+          "",
+          "2003",
+          "2002"
+        ],
+        [
+          "finished goods",
+          "$ 384.3",
+          "$ 206.7"
+        ],
+        [
+          "raw materials and work in progress",
+          "90.8",
+          "50.9"
+        ],
+        [
+          "inventory step-up",
+          "52.6",
+          "2013"
+        ],
+        [
+          "inventories net",
+          "$ 527.7",
+          "$ 257.6"
+        ]
+      ],
+      "gold_program": "subtract(527.7, 257.6)",
+      "gold_answer": 270.1
+    }
+  ]
+}

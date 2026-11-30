@@ -1,0 +1,1168 @@
+{
+  "benchmark": "FinQA Official Dataset (czyssrs/FinQA, EMNLP 2021 — Filing-Disjoint Split)",
+  "train": [
+    {
+      "id": "APTV/2014/page_49.pdf-2",
+      "company": "APTV",
+      "role": "train_pos_1",
+      "expectedDecision": "use",
+      "pre_text": [
+        "stock performance graph * $ 100 invested on 11/17/11 in our stock or 10/31/11 in the relevant index , including reinvestment of dividends .",
+        "fiscal year ending december 31 , 2014 .",
+        "( 1 ) delphi automotive plc ( 2 ) s&p 500 2013 standard & poor 2019s 500 total return index ( 3 ) automotive supplier peer group 2013 russell 3000 auto parts index , including american axle & manufacturing , borgwarner inc. , cooper tire & rubber company , dana holding corp. , delphi automotive plc , dorman products inc. , federal-mogul corp. , ford motor co. , fuel systems solutions inc. , general motors co. , gentex corp. , gentherm inc. , genuine parts co. , johnson controls inc. , lkq corp. , lear corp. , meritor inc. , remy international inc. , standard motor products inc. , stoneridge inc. , superior industries international , trw automotive holdings corp. , tenneco inc. , tesla motors inc. , the goodyear tire & rubber co. , tower international inc. , visteon corp. , and wabco holdings inc .",
+        "company index november 17 , december 31 , december 31 , december 31 , december 31 ."
+      ],
+      "table": [
+        [
+          "company index",
+          "november 17 2011",
+          "december 31 2011",
+          "december 31 2012",
+          "december 31 2013",
+          "december 31 2014"
+        ],
+        [
+          "delphi automotive plc ( 1 )",
+          "$ 100.00",
+          "$ 100.98",
+          "$ 179.33",
+          "$ 285.81",
+          "$ 350.82"
+        ],
+        [
+          "s&p 500 ( 2 )",
+          "100.00",
+          "100.80",
+          "116.93",
+          "154.80",
+          "175.99"
+        ],
+        [
+          "automotive supplier peer group ( 3 )",
+          "100.00",
+          "89.27",
+          "110.41",
+          "166.46",
+          "178.05"
+        ]
+      ],
+      "post_text": [
+        "dividends on february 26 , 2013 , the board of directors approved the initiation of dividend payments on the company's ordinary shares .",
+        "the board of directors declared a regular quarterly cash dividend of $ 0.17 per ordinary share that was paid in each quarter of 2013 .",
+        "in january 2014 , the board of directors increased the quarterly dividend rate to $ 0.25 per ordinary share , which was paid in each quarter of 2014 .",
+        "in addition , in january 2015 , the board of directors declared a regular quarterly cash dividend of $ 0.25 per ordinary share , payable on february 27 , 2015 to shareholders of record at the close of business on february 18 , 2015. ."
+      ],
+      "question": "what was the percentage total return for delphi automotive plc for the five years ended december 31 2014?\\\\n",
+      "gold_program": "subtract(350.82, const_100), divide(#0, const_100)",
+      "gold_answer": 2.5082
+    },
+    {
+      "id": "CDNS/2006/page_30.pdf-1",
+      "company": "CDNS",
+      "role": "train_pos_2",
+      "expectedDecision": "use",
+      "pre_text": [
+        "the following graph compares the cumulative 5-year total return to shareholders of cadence design systems , inc . 2019s common stock relative to the cumulative total returns of the s & p 500 index , the nasdaq composite index and the s & p information technology index .",
+        "the graph assumes that the value of the investment in the company 2019s common stock and in each of the indexes ( including reinvestment of dividends ) was $ 100 on december 29 , 2001 and tracks it through december 30 , 2006 .",
+        "comparison of 5 year cumulative total return* among cadence design systems , inc. , the s & p 500 index , the nasdaq composite index and the s & p information technology index 12/30/0612/31/051/1/051/3/0412/28/0212/29/01 cadence design systems , inc .",
+        "nasdaq composite s & p information technology s & p 500 * $ 100 invested on 12/29/01 in stock or on 12/31/01 in index-incuding reinvestment of dividends .",
+        "indexes calculated on month-end basis .",
+        "copyright b7 2007 , standard & poor 2019s , a division of the mcgraw-hill companies , inc .",
+        "all rights reserved .",
+        "www.researchdatagroup.com/s&p.htm december 29 , december 28 , january 3 , january 1 , december 31 , december 30 ."
+      ],
+      "table": [
+        [
+          "",
+          "december 29 2001",
+          "december 28 2002",
+          "january 3 2004",
+          "january 1 2005",
+          "december 31 2005",
+          "december 30 2006"
+        ],
+        [
+          "cadence design systems inc .",
+          "100.00",
+          "54.38",
+          "81.52",
+          "61.65",
+          "75.54",
+          "79.96"
+        ],
+        [
+          "s & p 500",
+          "100.00",
+          "77.90",
+          "100.24",
+          "111.15",
+          "116.61",
+          "135.03"
+        ],
+        [
+          "nasdaq composite",
+          "100.00",
+          "71.97",
+          "107.18",
+          "117.07",
+          "120.50",
+          "137.02"
+        ],
+        [
+          "s & p information technology",
+          "100.00",
+          "62.59",
+          "92.14",
+          "94.50",
+          "95.44",
+          "103.47"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the percentage cumulative 5-year total return to shareholders of cadence design systems , inc . 2019s common stock for the period ended december 30 , 2006?",
+      "gold_program": "subtract(79.96, const_100), divide(#0, const_100)",
+      "gold_answer": -0.2004
+    },
+    {
+      "id": "BLL/2010/page_28.pdf-1",
+      "company": "BLL",
+      "role": "train_pos_3",
+      "expectedDecision": "use",
+      "pre_text": [
+        "page 15 of 100 shareholder return performance the line graph below compares the annual percentage change in ball corporation 2019s cumulative total shareholder return on its common stock with the cumulative total return of the dow jones containers & packaging index and the s&p composite 500 stock index for the five-year period ended december 31 , 2010 .",
+        "it assumes $ 100 was invested on december 31 , 2005 , and that all dividends were reinvested .",
+        "the dow jones containers & packaging index total return has been weighted by market capitalization .",
+        "total return analysis ."
+      ],
+      "table": [
+        [
+          "",
+          "12/31/05",
+          "12/31/06",
+          "12/31/07",
+          "12/31/08",
+          "12/31/09",
+          "12/31/10"
+        ],
+        [
+          "ball corporation",
+          "$ 100.00",
+          "$ 110.86",
+          "$ 115.36",
+          "$ 107.58",
+          "$ 134.96",
+          "$ 178.93"
+        ],
+        [
+          "dj containers & packaging index",
+          "$ 100.00",
+          "$ 112.09",
+          "$ 119.63",
+          "$ 75.00",
+          "$ 105.34",
+          "$ 123.56"
+        ],
+        [
+          "s&p 500 index",
+          "$ 100.00",
+          "$ 115.80",
+          "$ 122.16",
+          "$ 76.96",
+          "$ 97.33",
+          "$ 111.99"
+        ],
+        [
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )",
+          "copyright a9 2011 standard & poor 2019s a division of the mcgraw-hill companies inc . all rights reserved . ( www.researchdatagroup.com/s&p.htm )"
+        ],
+        [
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved .",
+          "copyright a9 2011 dow jones & company . all rights reserved ."
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the percentage cumulative total shareholder return for ball corporation for the five year period ending 12/31/10?",
+      "gold_program": "subtract(178.93, const_100), divide(#0, const_100)",
+      "gold_answer": 0.7893
+    },
+    {
+      "id": "GS/2017/page_106.pdf-4",
+      "company": "GS",
+      "role": "train_neg_1",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "the goldman sachs group , inc .",
+        "and subsidiaries management 2019s discussion and analysis sensitivity measures certain portfolios and individual positions are not included in var because var is not the most appropriate risk measure .",
+        "other sensitivity measures we use to analyze market risk are described below .",
+        "10% ( 10 % ) sensitivity measures .",
+        "the table below presents market risk for positions , accounted for at fair value , that are not included in var by asset category. ."
+      ],
+      "table": [
+        [
+          "$ in millions",
+          "as of december 2017",
+          "as of december 2016",
+          "as of december 2015"
+        ],
+        [
+          "equity",
+          "$ 2096",
+          "$ 2085",
+          "$ 2157"
+        ],
+        [
+          "debt",
+          "1606",
+          "1702",
+          "1479"
+        ],
+        [
+          "total",
+          "$ 3702",
+          "$ 3787",
+          "$ 3636"
+        ]
+      ],
+      "post_text": [
+        "in the table above : 2030 the market risk of these positions is determined by estimating the potential reduction in net revenues of a 10% ( 10 % ) decline in the value of these positions .",
+        "2030 equity positions relate to private and restricted public equity securities , including interests in funds that invest in corporate equities and real estate and interests in hedge funds .",
+        "2030 debt positions include interests in funds that invest in corporate mezzanine and senior debt instruments , loans backed by commercial and residential real estate , corporate bank loans and other corporate debt , including acquired portfolios of distressed loans .",
+        "2030 equity and debt funded positions are included in our consolidated statements of financial condition in financial instruments owned .",
+        "see note 6 to the consolidated financial statements for further information about cash instruments .",
+        "2030 these measures do not reflect the diversification effect across asset categories or across other market risk measures .",
+        "credit spread sensitivity on derivatives and financial liabilities .",
+        "var excludes the impact of changes in counterparty and our own credit spreads on derivatives , as well as changes in our own credit spreads ( debt valuation adjustment ) on financial liabilities for which the fair value option was elected .",
+        "the estimated sensitivity to a one basis point increase in credit spreads ( counterparty and our own ) on derivatives was a gain of $ 3 million and $ 2 million ( including hedges ) as of december 2017 and december 2016 , respectively .",
+        "in addition , the estimated sensitivity to a one basis point increase in our own credit spreads on financial liabilities for which the fair value option was elected was a gain of $ 35 million and $ 25 million as of december 2017 and december 2016 , respectively .",
+        "however , the actual net impact of a change in our own credit spreads is also affected by the liquidity , duration and convexity ( as the sensitivity is not linear to changes in yields ) of those financial liabilities for which the fair value option was elected , as well as the relative performance of any hedges undertaken .",
+        "interest rate sensitivity .",
+        "loans receivable as of december 2017 and december 2016 were $ 65.93 billion and $ 49.67 billion , respectively , substantially all of which had floating interest rates .",
+        "as of december 2017 and december 2016 , the estimated sensitivity to a 100 basis point increase in interest rates on such loans was $ 527 million and $ 405 million , respectively , of additional interest income over a twelve-month period , which does not take into account the potential impact of an increase in costs to fund such loans .",
+        "see note 9 to the consolidated financial statements for further information about loans receivable .",
+        "other market risk considerations as of december 2017 and december 2016 , we had commitments and held loans for which we have obtained credit loss protection from sumitomo mitsui financial group , inc .",
+        "see note 18 to the consolidated financial statements for further information about such lending commitments .",
+        "in addition , we make investments in securities that are accounted for as available-for-sale and included in financial instruments owned in the consolidated statements of financial condition .",
+        "see note 6 to the consolidated financial statements for further information .",
+        "we also make investments accounted for under the equity method and we also make direct investments in real estate , both of which are included in other assets .",
+        "direct investments in real estate are accounted for at cost less accumulated depreciation .",
+        "see note 13 to the consolidated financial statements for further information about other assets .",
+        "goldman sachs 2017 form 10-k 93 ."
+      ],
+      "question": "what was change in millions for the estimated sensitivity to a one basis point increase in credit spreads on derivatives ( including hedges ) between 2017 and 2016?",
+      "gold_program": "subtract(3, 2)",
+      "gold_answer": 1
+    },
+    {
+      "id": "AAPL/2014/page_38.pdf-3",
+      "company": "AAPL",
+      "role": "train_neg_2",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "table of contents liquidity and capital resources the following table presents selected financial information and statistics as of and for the years ended september 27 , 2014 , september 28 , 2013 and september 29 , 2012 ( in millions ) : the company believes its existing balances of cash , cash equivalents and marketable securities will be sufficient to satisfy its working capital needs , capital asset purchases , outstanding commitments and other liquidity requirements associated with its existing operations over the next 12 months .",
+        "to provide additional flexibility in managing liquidity , the company began accessing the commercial paper markets in the third quarter of 2014 .",
+        "the company currently anticipates the cash used for future dividends and the share repurchase program will come from its current domestic cash , cash generated from on-going u.s .",
+        "operating activities and from borrowings .",
+        "as of september 27 , 2014 and september 28 , 2013 , $ 137.1 billion and $ 111.3 billion , respectively , of the company 2019s cash , cash equivalents and marketable securities were held by foreign subsidiaries and are generally based in u.s .",
+        "dollar-denominated holdings .",
+        "amounts held by foreign subsidiaries are generally subject to u.s .",
+        "income taxation on repatriation to the u.s .",
+        "the company 2019s marketable securities investment portfolio is invested primarily in highly-rated securities and its investment policy generally limits the amount of credit exposure to any one issuer .",
+        "the policy requires investments generally to be investment grade with the objective of minimizing the potential risk of principal loss .",
+        "during 2014 , cash generated from operating activities of $ 59.7 billion was a result of $ 39.5 billion of net income , non-cash adjustments to net income of $ 13.2 billion and an increase in net change in operating assets and liabilities of $ 7.0 billion .",
+        "cash used in investing activities of $ 22.6 billion during 2014 consisted primarily of cash used for purchases of marketable securities , net of sales and maturities , of $ 9.0 billion ; cash used to acquire property , plant and equipment of $ 9.6 billion ; and cash paid for business acquisitions , net of cash acquired , of $ 3.8 billion .",
+        "cash used in financing activities of $ 37.5 billion during 2014 consisted primarily of cash used to repurchase common stock of $ 45.0 billion and cash used to pay dividends and dividend equivalents of $ 11.1 billion , partially offset by net proceeds from the issuance of long-term debt and commercial paper of $ 12.0 billion and $ 6.3 billion , respectively .",
+        "during 2013 , cash generated from operating activities of $ 53.7 billion was a result of $ 37.0 billion of net income , non-cash adjustments to net income of $ 10.2 billion and an increase in net change in operating assets and liabilities of $ 6.5 billion .",
+        "cash used in investing activities of $ 33.8 billion during 2013 consisted primarily of cash used for purchases of marketable securities , net of sales and maturities , of $ 24.0 billion and cash used to acquire property , plant and equipment of $ 8.2 billion .",
+        "cash used in financing activities of $ 16.4 billion during 2013 consisted primarily of cash used to repurchase common stock of $ 22.9 billion and cash used to pay dividends and dividend equivalents of $ 10.6 billion , partially offset by net proceeds from the issuance of long-term debt of $ 16.9 billion .",
+        "apple inc .",
+        "| 2014 form 10-k | 35 ."
+      ],
+      "table": [
+        [
+          "",
+          "2014",
+          "2013",
+          "2012"
+        ],
+        [
+          "cash cash equivalents and marketable securities",
+          "$ 155239",
+          "$ 146761",
+          "$ 121251"
+        ],
+        [
+          "property plant and equipment net",
+          "$ 20624",
+          "$ 16597",
+          "$ 15452"
+        ],
+        [
+          "long-term debt",
+          "$ 28987",
+          "$ 16960",
+          "$ 0"
+        ],
+        [
+          "working capital",
+          "$ 5083",
+          "$ 29628",
+          "$ 19111"
+        ],
+        [
+          "cash generated by operating activities",
+          "$ 59713",
+          "$ 53666",
+          "$ 50856"
+        ],
+        [
+          "cash used in investing activities",
+          "$ -22579 ( 22579 )",
+          "$ -33774 ( 33774 )",
+          "$ -48227 ( 48227 )"
+        ],
+        [
+          "cash used in financing activities",
+          "$ -37549 ( 37549 )",
+          "$ -16379 ( 16379 )",
+          "$ -1698 ( 1698 )"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the change in amount of long term debt between 2014 and 2012?",
+      "gold_program": "subtract(28987, 0)",
+      "gold_answer": 28987
+    }
+  ],
+  "dev": [
+    {
+      "id": "C/2017/page_328.pdf-1",
+      "company": "C",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "performance graph comparison of five-year cumulative total return the following graph and table compare the cumulative total return on citi 2019s common stock , which is listed on the nyse under the ticker symbol 201cc 201d and held by 65691 common stockholders of record as of january 31 , 2018 , with the cumulative total return of the s&p 500 index and the s&p financial index over the five-year period through december 31 , 2017 .",
+        "the graph and table assume that $ 100 was invested on december 31 , 2012 in citi 2019s common stock , the s&p 500 index and the s&p financial index , and that all dividends were reinvested .",
+        "comparison of five-year cumulative total return for the years ended date citi s&p 500 financials ."
+      ],
+      "table": [
+        [
+          "date",
+          "citi",
+          "s&p 500",
+          "s&p financials"
+        ],
+        [
+          "31-dec-2012",
+          "100.0",
+          "100.0",
+          "100.0"
+        ],
+        [
+          "31-dec-2013",
+          "131.8",
+          "132.4",
+          "135.6"
+        ],
+        [
+          "31-dec-2014",
+          "137.0",
+          "150.5",
+          "156.2"
+        ],
+        [
+          "31-dec-2015",
+          "131.4",
+          "152.6",
+          "153.9"
+        ],
+        [
+          "31-dec-2016",
+          "152.3",
+          "170.8",
+          "188.9"
+        ],
+        [
+          "31-dec-2017",
+          "193.5",
+          "208.1",
+          "230.9"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the percentage cumulative total return for the five year period ended 31-dec-2017 of citi common stock?",
+      "gold_program": "subtract(193.5, const_100), divide(#0, const_100)",
+      "gold_answer": 0.935
+    },
+    {
+      "id": "C/2017/page_328.pdf-2",
+      "company": "C",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "performance graph comparison of five-year cumulative total return the following graph and table compare the cumulative total return on citi 2019s common stock , which is listed on the nyse under the ticker symbol 201cc 201d and held by 65691 common stockholders of record as of january 31 , 2018 , with the cumulative total return of the s&p 500 index and the s&p financial index over the five-year period through december 31 , 2017 .",
+        "the graph and table assume that $ 100 was invested on december 31 , 2012 in citi 2019s common stock , the s&p 500 index and the s&p financial index , and that all dividends were reinvested .",
+        "comparison of five-year cumulative total return for the years ended date citi s&p 500 financials ."
+      ],
+      "table": [
+        [
+          "date",
+          "citi",
+          "s&p 500",
+          "s&p financials"
+        ],
+        [
+          "31-dec-2012",
+          "100.0",
+          "100.0",
+          "100.0"
+        ],
+        [
+          "31-dec-2013",
+          "131.8",
+          "132.4",
+          "135.6"
+        ],
+        [
+          "31-dec-2014",
+          "137.0",
+          "150.5",
+          "156.2"
+        ],
+        [
+          "31-dec-2015",
+          "131.4",
+          "152.6",
+          "153.9"
+        ],
+        [
+          "31-dec-2016",
+          "152.3",
+          "170.8",
+          "188.9"
+        ],
+        [
+          "31-dec-2017",
+          "193.5",
+          "208.1",
+          "230.9"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "as of 2017 what was the ratio of the overall five-year cumulative total return for s&p 500 compared to citi",
+      "gold_program": "subtract(193.5, const_100), subtract(208.1, const_100), divide(#1, #0)",
+      "gold_answer": 1.15615
+    },
+    {
+      "id": "C/2017/page_328.pdf-3",
+      "company": "C",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "performance graph comparison of five-year cumulative total return the following graph and table compare the cumulative total return on citi 2019s common stock , which is listed on the nyse under the ticker symbol 201cc 201d and held by 65691 common stockholders of record as of january 31 , 2018 , with the cumulative total return of the s&p 500 index and the s&p financial index over the five-year period through december 31 , 2017 .",
+        "the graph and table assume that $ 100 was invested on december 31 , 2012 in citi 2019s common stock , the s&p 500 index and the s&p financial index , and that all dividends were reinvested .",
+        "comparison of five-year cumulative total return for the years ended date citi s&p 500 financials ."
+      ],
+      "table": [
+        [
+          "date",
+          "citi",
+          "s&p 500",
+          "s&p financials"
+        ],
+        [
+          "31-dec-2012",
+          "100.0",
+          "100.0",
+          "100.0"
+        ],
+        [
+          "31-dec-2013",
+          "131.8",
+          "132.4",
+          "135.6"
+        ],
+        [
+          "31-dec-2014",
+          "137.0",
+          "150.5",
+          "156.2"
+        ],
+        [
+          "31-dec-2015",
+          "131.4",
+          "152.6",
+          "153.9"
+        ],
+        [
+          "31-dec-2016",
+          "152.3",
+          "170.8",
+          "188.9"
+        ],
+        [
+          "31-dec-2017",
+          "193.5",
+          "208.1",
+          "230.9"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the difference in percentage cumulative total return for the five year period ended 31-dec-2017 of citi common stock and s&p financials?",
+      "gold_program": "subtract(193.5, const_100), divide(#0, const_100), subtract(230.9, const_100), divide(#2, const_100), subtract(#1, #3)",
+      "gold_answer": -0.374
+    },
+    {
+      "id": "CDNS/2018/page_31.pdf-2",
+      "company": "CDNS",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "part ii .",
+        "item 5 .",
+        "market for registrant 2019s common equity , related stockholder matters and issuer purchases of equity securities our common stock is traded on the nasdaq global select market under the symbol cdns .",
+        "as of february 2 , 2019 , we had 523 registered stockholders and approximately 56000 beneficial owners of our common stock .",
+        "stockholder return performance graph the following graph compares the cumulative 5-year total stockholder return on our common stock relative to the cumulative total return of the nasdaq composite index , the s&p 500 index and the s&p 500 information technology index .",
+        "the graph assumes that the value of the investment in our common stock and in each index on december 28 , 2013 ( including reinvestment of dividends ) was $ 100 and tracks it each year thereafter on the last day of our fiscal year through december 29 , 2018 and , for each index , on the last day of the calendar year .",
+        "comparison of 5 year cumulative total return* among cadence design systems , inc. , the nasdaq composite index , the s&p 500 index and the s&p 500 information technology index 12/29/181/2/16 12/30/1712/28/13 12/31/161/3/15 *$ 100 invested on 12/28/13 in stock or index , including reinvestment of dividends .",
+        "fiscal year ending december 29 .",
+        "copyright a9 2019 standard & poor 2019s , a division of s&p global .",
+        "all rights reserved .",
+        "nasdaq compositecadence design systems , inc .",
+        "s&p 500 s&p 500 information technology ."
+      ],
+      "table": [
+        [
+          "",
+          "12/28/2013",
+          "1/3/2015",
+          "1/2/2016",
+          "12/31/2016",
+          "12/30/2017",
+          "12/29/2018"
+        ],
+        [
+          "cadence design systems inc .",
+          "$ 100.00",
+          "$ 135.18",
+          "$ 149.39",
+          "$ 181.05",
+          "$ 300.22",
+          "$ 311.13"
+        ],
+        [
+          "nasdaq composite",
+          "100.00",
+          "112.60",
+          "113.64",
+          "133.19",
+          "172.11",
+          "165.84"
+        ],
+        [
+          "s&p 500",
+          "100.00",
+          "110.28",
+          "109.54",
+          "129.05",
+          "157.22",
+          "150.33"
+        ],
+        [
+          "s&p 500 information technology",
+          "100.00",
+          "115.49",
+          "121.08",
+          "144.85",
+          "201.10",
+          "200.52"
+        ]
+      ],
+      "post_text": [
+        "the stock price performance included in this graph is not necessarily indicative of future stock price performance. ."
+      ],
+      "question": "what was the difference in percentage cumulative 5-year total stockholder return for cadence design systems inc . compared to the nasdaq composite for the period ending 12/29/2018?",
+      "gold_program": "subtract(311.13, const_100), divide(#0, const_100), subtract(165.84, const_100), divide(#2, const_100), subtract(#1, #3)",
+      "gold_answer": 1.4529
+    },
+    {
+      "id": "ETFC/2014/page_26.pdf-4",
+      "company": "ETFC",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "the following performance graph shows the cumulative total return to a holder of the company 2019s common stock , assuming dividend reinvestment , compared with the cumulative total return , assuming dividend reinvestment , of the standard & poor ( \"s&p\" ) 500 index and the dow jones us financials index during the period from december 31 , 2009 through december 31 , 2014. ."
+      ],
+      "table": [
+        [
+          "",
+          "12/09",
+          "12/10",
+          "12/11",
+          "12/12",
+          "12/13",
+          "12/14"
+        ],
+        [
+          "e*trade financial corporation",
+          "100.00",
+          "90.91",
+          "45.23",
+          "50.85",
+          "111.59",
+          "137.81"
+        ],
+        [
+          "s&p 500 index",
+          "100.00",
+          "115.06",
+          "117.49",
+          "136.30",
+          "180.44",
+          "205.14"
+        ],
+        [
+          "dow jones us financials index",
+          "100.00",
+          "112.72",
+          "98.24",
+          "124.62",
+          "167.26",
+          "191.67"
+        ]
+      ],
+      "post_text": [
+        "table of contents ."
+      ],
+      "question": "what was the difference in total return percentage beteween e*trade financial corporation and the s&p 500 index for the five years ended 12/14?",
+      "gold_program": "subtract(137.81, const_100), divide(#0, const_100), subtract(205.14, const_100), divide(#2, const_100), subtract(#1, #3)",
+      "gold_answer": -0.6733
+    },
+    {
+      "id": "AAP/2011/page_28.pdf-2",
+      "company": "AAP",
+      "role": "target_base100_return",
+      "expectedDecision": "use",
+      "pre_text": [
+        "stock price performance the following graph shows a comparison of the cumulative total return on our common stock , the standard & poor's 500 index and the standard & poor's 500 retail index .",
+        "the graph assumes that the value of an investment in our common stock and in each such index was $ 100 on december 30 , 2006 , and that any dividends have been reinvested .",
+        "the comparison in the graph below is based solely on historical data and is not intended to forecast the possible future performance of our common stock .",
+        "comparison of cumulative total return among advance auto parts , inc. , s&p 500 index and s&p 500 retail index company/index advance auto parts s&p 500 index s&p retail index december 30 , $ 100.00 100.00 100.00 december 29 , $ 108.00 104.24 january 3 , $ 97.26 january 2 , $ 116.01 january 1 , $ 190.41 101.84 december 31 , $ 201.18 104.81 ."
+      ],
+      "table": [
+        [
+          "company/index",
+          "december 30 2006",
+          "december 29 2007",
+          "january 3 2009",
+          "january 2 2010",
+          "january 1 2011",
+          "december 31 2011"
+        ],
+        [
+          "advance auto parts",
+          "$ 100.00",
+          "$ 108.00",
+          "$ 97.26",
+          "$ 116.01",
+          "$ 190.41",
+          "$ 201.18"
+        ],
+        [
+          "s&p 500 index",
+          "100.00",
+          "104.24",
+          "65.70",
+          "78.62",
+          "88.67",
+          "88.67"
+        ],
+        [
+          "s&p retail index",
+          "100.00",
+          "82.15",
+          "58.29",
+          "82.36",
+          "101.84",
+          "104.81"
+        ]
+      ],
+      "post_text": [
+        "stock price performance the following graph shows a comparison of the cumulative total return on our common stock , the standard & poor's 500 index and the standard & poor's 500 retail index .",
+        "the graph assumes that the value of an investment in our common stock and in each such index was $ 100 on december 30 , 2006 , and that any dividends have been reinvested .",
+        "the comparison in the graph below is based solely on historical data and is not intended to forecast the possible future performance of our common stock .",
+        "comparison of cumulative total return among advance auto parts , inc. , s&p 500 index and s&p 500 retail index company/index advance auto parts s&p 500 index s&p retail index december 30 , $ 100.00 100.00 100.00 december 29 , $ 108.00 104.24 january 3 , $ 97.26 january 2 , $ 116.01 january 1 , $ 190.41 101.84 december 31 , $ 201.18 104.81 ."
+      ],
+      "question": "what is the roi of an investment in s&p500 index from 2006 to january 3 , 2009?",
+      "gold_program": "subtract(65.70, const_100), divide(#0, const_100)",
+      "gold_answer": -0.343
+    },
+    {
+      "id": "SNA/2012/page_33.pdf-3",
+      "company": "SNA",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "five-year stock performance graph the graph below illustrates the cumulative total shareholder return on snap-on common stock since december 31 , 2007 , assuming that dividends were reinvested .",
+        "the graph compares snap-on 2019s performance to that of the standard & poor 2019s 500 stock index ( 201cs&p 500 201d ) and a peer group .",
+        "snap-on incorporated total shareholder return ( 1 ) fiscal year ended ( 2 ) snap-on incorporated peer group ( 3 ) s&p 500 ."
+      ],
+      "table": [
+        [
+          "fiscal year ended ( 2 )",
+          "snap-onincorporated",
+          "peer group ( 3 )",
+          "s&p 500"
+        ],
+        [
+          "december 31 2007",
+          "$ 100.00",
+          "$ 100.00",
+          "$ 100.00"
+        ],
+        [
+          "december 31 2008",
+          "83.66",
+          "66.15",
+          "63.00"
+        ],
+        [
+          "december 31 2009",
+          "93.20",
+          "84.12",
+          "79.67"
+        ],
+        [
+          "december 31 2010",
+          "128.21",
+          "112.02",
+          "91.67"
+        ],
+        [
+          "december 31 2011",
+          "117.47",
+          "109.70",
+          "93.61"
+        ],
+        [
+          "december 31 2012",
+          "187.26",
+          "129.00",
+          "108.59"
+        ]
+      ],
+      "post_text": [
+        "( 1 ) assumes $ 100 was invested on december 31 , 2007 , and that dividends were reinvested quarterly .",
+        "( 2 ) the company's fiscal year ends on the saturday that is on or nearest to december 31 of each year ; for ease of calculation , the fiscal year end is assumed to be december 31 .",
+        "( 3 ) the peer group consists of : stanley black & decker , inc. , danaher corporation , emerson electric co. , genuine parts company , newell rubbermaid inc. , pentair ltd. , spx corporation and w.w .",
+        "grainger , inc .",
+        "cooper industries plc , a former member of the peer group , was removed , as it was acquired by a larger , non-comparable company in 2012 .",
+        "2012 annual report 23 snap-on incorporated peer group s&p 500 2007 2008 201120102009 2012 ."
+      ],
+      "question": "what was the ratio of the snap-on 2019s performance to that of the standard & poor 2019s 500 stock index in 2012",
+      "gold_program": "divide(187.26, 108.59)",
+      "gold_answer": 1.72447
+    },
+    {
+      "id": "PNC/2009/page_46.pdf-2",
+      "company": "PNC",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "market street commitments by credit rating ( a ) december 31 , december 31 ."
+      ],
+      "table": [
+        [
+          "",
+          "december 31 2009",
+          "december 312008"
+        ],
+        [
+          "aaa/aaa",
+          "14% ( 14 % )",
+          "19% ( 19 % )"
+        ],
+        [
+          "aa/aa",
+          "50",
+          "6"
+        ],
+        [
+          "a/a",
+          "34",
+          "72"
+        ],
+        [
+          "bbb/baa",
+          "2",
+          "3"
+        ],
+        [
+          "total",
+          "100% ( 100 % )",
+          "100% ( 100 % )"
+        ]
+      ],
+      "post_text": [
+        "( a ) the majority of our facilities are not explicitly rated by the rating agencies .",
+        "all facilities are structured to meet rating agency standards for applicable rating levels .",
+        "we evaluated the design of market street , its capital structure , the note , and relationships among the variable interest holders .",
+        "based on this analysis and under accounting guidance effective during 2009 and 2008 , we are not the primary beneficiary and therefore the assets and liabilities of market street are not included on our consolidated balance sheet .",
+        "we considered changes to the variable interest holders ( such as new expected loss note investors and changes to program- level credit enhancement providers ) , terms of expected loss notes , and new types of risks related to market street as reconsideration events .",
+        "we reviewed the activities of market street on at least a quarterly basis to determine if a reconsideration event has occurred .",
+        "tax credit investments we make certain equity investments in various limited partnerships or limited liability companies ( llcs ) that sponsor affordable housing projects utilizing the low income housing tax credit ( lihtc ) pursuant to sections 42 and 47 of the internal revenue code .",
+        "the purpose of these investments is to achieve a satisfactory return on capital , to facilitate the sale of additional affordable housing product offerings and to assist us in achieving goals associated with the community reinvestment act .",
+        "the primary activities of the investments include the identification , development and operation of multi-family housing that is leased to qualifying residential tenants .",
+        "generally , these types of investments are funded through a combination of debt and equity .",
+        "we typically invest in these partnerships as a limited partner or non-managing member .",
+        "also , we are a national syndicator of affordable housing equity ( together with the investments described above , the 201clihtc investments 201d ) .",
+        "in these syndication transactions , we create funds in which our subsidiaries are the general partner or managing member and sell limited partnership or non-managing member interests to third parties , and in some cases may also purchase a limited partnership or non-managing member interest in the fund .",
+        "the purpose of this business is to generate income from the syndication of these funds , generate servicing fees by managing the funds , and earn tax credits to reduce our tax liability .",
+        "general partner or managing member activities include selecting , evaluating , structuring , negotiating , and closing the fund investments in operating limited partnerships , as well as oversight of the ongoing operations of the fund portfolio .",
+        "we evaluate our interests and third party interests in the limited partnerships/llcs in determining whether we are the primary beneficiary .",
+        "the primary beneficiary determination is based on which party absorbs a majority of the variability .",
+        "the primary sources of variability in lihtc investments are the tax credits , tax benefits due to passive losses on the investments and development and operating cash flows .",
+        "we have consolidated lihtc investments in which we absorb a majority of the variability and thus are considered the primary beneficiary .",
+        "the assets are primarily included in equity investments and other assets on our consolidated balance sheet with the liabilities classified in other liabilities and third party investors 2019 interests included in the equity section as noncontrolling interests .",
+        "neither creditors nor equity investors in the lihtc investments have any recourse to our general credit .",
+        "the consolidated aggregate assets and liabilities of these lihtc investments are provided in the consolidated vies 2013 pnc is primary beneficiary table and reflected in the 201cother 201d business segment .",
+        "we also have lihtc investments in which we are not the primary beneficiary , but are considered to have a significant variable interest based on our interests in the partnership/llc .",
+        "these investments are disclosed in the non-consolidated vies 2013 significant variable interests table .",
+        "the table also reflects our maximum exposure to loss .",
+        "our maximum exposure to loss is equal to our legally binding equity commitments adjusted for recorded impairment and partnership results .",
+        "we use the equity and cost methods to account for our investment in these entities with the investments reflected in equity investments on our consolidated balance sheet .",
+        "in addition , we increase our recognized investments and recognize a liability for all legally binding unfunded equity commitments .",
+        "these liabilities are reflected in other liabilities on our consolidated balance sheet .",
+        "credit risk transfer transaction national city bank , ( a former pnc subsidiary which merged into pnc bank , n.a .",
+        "in november 2009 ) sponsored a special purpose entity ( spe ) and concurrently entered into a credit risk transfer agreement with an independent third party to mitigate credit losses on a pool of nonconforming mortgage loans originated by its former first franklin business unit .",
+        "the spe was formed with a small equity contribution and was structured as a bankruptcy-remote entity so that its creditors have no recourse to us .",
+        "in exchange for a perfected security interest in the cash flows of the nonconforming mortgage loans , the spe issued to us asset-backed securities in the form of senior , mezzanine , and subordinated equity notes .",
+        "the spe was deemed to be a vie as its equity was not sufficient to finance its activities .",
+        "we were determined to be the primary beneficiary of the spe as we would absorb the majority of the expected losses of the spe through our holding of the asset-backed securities .",
+        "accordingly , this spe was consolidated and all of the entity 2019s assets , liabilities , and ."
+      ],
+      "question": "share of total securities rated bbb/baa or below changed by how many percentage point between 2008 and 2009?",
+      "gold_program": "subtract(2, 3)",
+      "gold_answer": -1
+    },
+    {
+      "id": "C/2008/page_102.pdf-2",
+      "company": "C",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "mandatorily redeemable securities of subsidiary trusts total mandatorily redeemable securities of subsidiary trusts ( trust preferred securities ) , which qualify as tier 1 capital , were $ 23.899 billion at december 31 , 2008 , as compared to $ 23.594 billion at december 31 , 2007 .",
+        "in 2008 , citigroup did not issue any new enhanced trust preferred securities .",
+        "the frb issued a final rule , with an effective date of april 11 , 2005 , which retains trust preferred securities in tier 1 capital of bank holding companies , but with stricter quantitative limits and clearer qualitative standards .",
+        "under the rule , after a five-year transition period , the aggregate amount of trust preferred securities and certain other restricted core capital elements included in tier 1 capital of internationally active banking organizations , such as citigroup , would be limited to 15% ( 15 % ) of total core capital elements , net of goodwill , less any associated deferred tax liability .",
+        "the amount of trust preferred securities and certain other elements in excess of the limit could be included in tier 2 capital , subject to restrictions .",
+        "at december 31 , 2008 , citigroup had approximately 11.8% ( 11.8 % ) against the limit .",
+        "the company expects to be within restricted core capital limits prior to the implementation date of march 31 , 2009 .",
+        "the frb permits additional securities , such as the equity units sold to adia , to be included in tier 1 capital up to 25% ( 25 % ) ( including the restricted core capital elements in the 15% ( 15 % ) limit ) of total core capital elements , net of goodwill less any associated deferred tax liability .",
+        "at december 31 , 2008 , citigroup had approximately 16.1% ( 16.1 % ) against the limit .",
+        "the frb granted interim capital relief for the impact of adopting sfas 158 at december 31 , 2008 and december 31 , 2007 .",
+        "the frb and the ffiec may propose amendments to , and issue interpretations of , risk-based capital guidelines and reporting instructions .",
+        "these may affect reported capital ratios and net risk-weighted assets .",
+        "capital resources of citigroup 2019s depository institutions citigroup 2019s subsidiary depository institutions in the united states are subject to risk-based capital guidelines issued by their respective primary federal bank regulatory agencies , which are similar to the frb 2019s guidelines .",
+        "to be 201cwell capitalized 201d under federal bank regulatory agency definitions , citigroup 2019s depository institutions must have a tier 1 capital ratio of at least 6% ( 6 % ) , a total capital ( tier 1 + tier 2 capital ) ratio of at least 10% ( 10 % ) and a leverage ratio of at least 5% ( 5 % ) , and not be subject to a regulatory directive to meet and maintain higher capital levels .",
+        "at december 31 , 2008 , all of citigroup 2019s subsidiary depository institutions were 201cwell capitalized 201d under the federal regulatory agencies 2019 definitions , including citigroup 2019s primary depository institution , citibank , n.a. , as noted in the following table : citibank , n.a .",
+        "components of capital and ratios under regulatory guidelines in billions of dollars at year end 2008 2007 ."
+      ],
+      "table": [
+        [
+          "in billions of dollars at year end",
+          "2008",
+          "2007"
+        ],
+        [
+          "tier 1 capital",
+          "$ 71.0",
+          "$ 82.0"
+        ],
+        [
+          "total capital ( tier 1 and tier 2 )",
+          "108.4",
+          "121.6"
+        ],
+        [
+          "tier 1 capital ratio",
+          "9.94% ( 9.94 % )",
+          "8.98% ( 8.98 % )"
+        ],
+        [
+          "total capital ratio ( tier 1 and tier 2 )",
+          "15.18",
+          "13.33"
+        ],
+        [
+          "leverage ratio ( 1 )",
+          "5.82",
+          "6.65"
+        ]
+      ],
+      "post_text": [
+        "leverage ratio ( 1 ) 5.82 6.65 ( 1 ) tier 1 capital divided by adjusted average assets .",
+        "citibank , n.a .",
+        "had a net loss for 2008 amounting to $ 6.2 billion .",
+        "during 2008 , citibank , n.a .",
+        "received contributions from its parent company of $ 6.1 billion .",
+        "citibank , n.a .",
+        "did not issue any additional subordinated notes in 2008 .",
+        "total subordinated notes issued to citicorp holdings inc .",
+        "that were outstanding at december 31 , 2008 and december 31 , 2007 and included in citibank , n.a . 2019s tier 2 capital , amounted to $ 28.2 billion .",
+        "citibank , n.a .",
+        "received an additional $ 14.3 billion in capital contribution from its parent company in january 2009 .",
+        "the impact of this contribution is not reflected in the table above .",
+        "the substantial events in 2008 impacting the capital of citigroup , and the potential future events discussed on page 94 under 201ccitigroup regulatory capital ratios , 201d also affected , or could affect , citibank , n.a. ."
+      ],
+      "question": "what was the change in billions in total capital ( tier 1 and tier 2 ) from 2007 to 2008?",
+      "gold_program": "subtract(108.4, 121.6)",
+      "gold_answer": -13.2
+    },
+    {
+      "id": "LMT/2013/page_74.pdf-4",
+      "company": "LMT",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "note 2 2013 restructuring charges 2013 actions during 2013 , we recorded charges related to certain severance actions totaling $ 201 million , net of state tax benefits , of which $ 83 million , $ 37 million , and $ 81 million related to our information systems & global solutions ( is&gs ) , mission systems and training ( mst ) , and space systems business segments .",
+        "these charges reduced our net earnings by $ 130 million ( $ .40 per share ) and primarily related to a plan we committed to in november 2013 to close and consolidate certain facilities and reduce our total workforce by approximately 4000 positions within our is&gs , mst , and space systems business segments .",
+        "these charges also include $ 30 million related to certain severance actions at our is&gs business segment that occurred in the first quarter of 2013 , which were subsequently paid in 2013 .",
+        "the november 2013 plan resulted from a strategic review of these businesses 2019 facility capacity and future workload projections and is intended to better align our organization and cost structure and improve the affordability of our products and services given the continued decline in u.s .",
+        "government spending as well as the rapidly changing competitive and economic landscape .",
+        "upon separation , terminated employees will receive lump-sum severance payments primarily based on years of service .",
+        "during 2013 , we paid approximately $ 15 million in severance payments associated with these actions , with the remainder expected to be paid through the middle of 2015 .",
+        "in addition to the severance charges described above , we expect to incur accelerated and incremental costs ( e.g. , accelerated depreciation expense related to long-lived assets at the sites to be closed , relocation of equipment and other employee related costs ) of approximately $ 15 million , $ 50 million , and $ 135 million at our is&gs , mst , and space systems business segments related to the facility closures and consolidations .",
+        "the accelerated and incremental costs will be expensed as incurred in the respective business segment 2019s results of operations through their completion in 2015 .",
+        "we expect to recover a substantial amount of the restructuring charges through the pricing of our products and services to the u.s .",
+        "government and other customers in future periods , with the impact included in the respective business segment 2019s results of operations .",
+        "2012 and 2011 actions during 2012 , we recorded charges related to certain severance actions totaling $ 48 million , net of state tax benefits , of which $ 25 million related to our aeronautics business segment and $ 23 million related to the reorganization of our former electronic systems business segment .",
+        "these charges reduced our net earnings by $ 31 million ( $ .09 per share ) and consisted of severance costs associated with the elimination of certain positions through either voluntary or involuntary actions .",
+        "these severance actions resulted from cost reduction initiatives to better align our organization with changing economic conditions .",
+        "upon separation , terminated employees received lump-sum severance payments primarily based on years of service , all of which were paid in 2013 .",
+        "during 2011 , we recorded charges related to certain severance actions totaling $ 136 million , net of state tax benefits , of which $ 49 million , $ 48 million , and $ 39 million related to our aeronautics , space systems , and our is&gs business segments and corporate headquarters .",
+        "these charges reduced our net earnings by $ 88 million ( $ .26 per share ) and consisted of severance costs associated with the elimination of certain positions through either voluntary or involuntary actions .",
+        "these severance actions resulted from a strategic review of these businesses and our corporate headquarters and are intended to better align our organization and cost structure with changing economic conditions .",
+        "the workforce reductions at the business segments also reflected changes in program lifecycles , where several of our major programs were either transitioning out of development and into production or were ending .",
+        "upon separation , terminated employees received lump-sum severance payments based on years of service .",
+        "during 2011 , we made approximately half of the severance payments associated with these 2011 severance actions , and paid the remaining amounts in 2012 .",
+        "note 3 2013 earnings per share the weighted average number of shares outstanding used to compute earnings per common share were as follows ( in millions ) : ."
+      ],
+      "table": [
+        [
+          "",
+          "2013",
+          "2012",
+          "2011"
+        ],
+        [
+          "weighted average common shares outstanding for basic computations",
+          "320.9",
+          "323.7",
+          "335.9"
+        ],
+        [
+          "weighted average dilutive effect of equity awards",
+          "5.6",
+          "4.7",
+          "4.0"
+        ],
+        [
+          "weighted average common shares outstanding for diluted computations",
+          "326.5",
+          "328.4",
+          "339.9"
+        ]
+      ],
+      "post_text": [
+        "."
+      ],
+      "question": "what was the change in the weighted average common shares outstanding for diluted computations from 2012 to 2013 , in millions?",
+      "gold_program": "subtract(326.5, 328.4)",
+      "gold_answer": -1.9
+    },
+    {
+      "id": "PM/2017/page_38.pdf-1",
+      "company": "PM",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "net revenues include $ 3.8 billion in 2017 and $ 739 million in 2016 related to the sale of rrps , mainly driven by japan .",
+        "these net revenue amounts include excise taxes billed to customers .",
+        "excluding excise taxes , net revenues for rrps were $ 3.6 billion in 2017 and $ 733 million in 2016 .",
+        "in some jurisdictions , including japan , we are not responsible for collecting excise taxes .",
+        "in 2017 , approximately $ 0.9 billion of our $ 3.6 billion in rrp net revenues , excluding excise taxes , were from iqos devices and accessories .",
+        "excise taxes on products increased by $ 1.1 billion , due to : 2022 higher excise taxes resulting from changes in retail prices and tax rates ( $ 4.6 billion ) , partially offset by 2022 favorable currency ( $ 1.9 billion ) and 2022 lower excise taxes resulting from volume/mix ( $ 1.6 billion ) .",
+        "our cost of sales ; marketing , administration and research costs ; and operating income were as follows : for the years ended december 31 , variance ."
+      ],
+      "table": [
+        [
+          "( in millions )",
+          "for the years ended december 31 , 2017",
+          "for the years ended december 31 , 2016",
+          "for the years ended december 31 , $",
+          "% (  % )"
+        ],
+        [
+          "cost of sales",
+          "$ 10432",
+          "$ 9391",
+          "$ 1041",
+          "11.1% ( 11.1 % )"
+        ],
+        [
+          "marketing administration and research costs",
+          "6725",
+          "6405",
+          "320",
+          "5.0% ( 5.0 % )"
+        ],
+        [
+          "operating income",
+          "11503",
+          "10815",
+          "688",
+          "6.4% ( 6.4 % )"
+        ]
+      ],
+      "post_text": [
+        "cost of sales increased by $ 1.0 billion , due to : 2022 higher cost of sales resulting from volume/mix ( $ 1.1 billion ) , partly offset by 2022 lower manufacturing costs ( $ 36 million ) and 2022 favorable currency ( $ 30 million ) .",
+        "marketing , administration and research costs increased by $ 320 million , due to : 2022 higher expenses ( $ 570 million , largely reflecting increased investment behind reduced-risk products , predominately in the european union and asia ) , partly offset by 2022 favorable currency ( $ 250 million ) .",
+        "operating income increased by $ 688 million , due primarily to : 2022 price increases ( $ 1.4 billion ) , partly offset by 2022 higher marketing , administration and research costs ( $ 570 million ) and 2022 unfavorable currency ( $ 157 million ) .",
+        "interest expense , net , of $ 914 million increased by $ 23 million , due primarily to unfavorably currency and higher average debt levels , partly offset by higher interest income .",
+        "our effective tax rate increased by 12.8 percentage points to 40.7% ( 40.7 % ) .",
+        "the 2017 effective tax rate was unfavorably impacted by $ 1.6 billion due to the tax cuts and jobs act .",
+        "for further details , see item 8 , note 11 .",
+        "income taxes to our consolidated financial statements .",
+        "we are continuing to evaluate the impact that the tax cuts and jobs act will have on our tax liability .",
+        "based upon our current interpretation of the tax cuts and jobs act , we estimate that our 2018 effective tax rate will be approximately 28% ( 28 % ) , subject to future regulatory developments and earnings mix by taxing jurisdiction .",
+        "we are regularly examined by tax authorities around the world , and we are currently under examination in a number of jurisdictions .",
+        "it is reasonably possible that within the next 12 months certain tax examinations will close , which could result in a change in unrecognized tax benefits along with related interest and penalties .",
+        "an estimate of any possible change cannot be made at this time .",
+        "net earnings attributable to pmi of $ 6.0 billion decreased by $ 932 million ( 13.4% ( 13.4 % ) ) .",
+        "this decrease was due primarily to a higher effective tax rate as discussed above , partly offset by higher operating income .",
+        "diluted and basic eps of $ 3.88 decreased by 13.4% ( 13.4 % ) .",
+        "excluding ."
+      ],
+      "question": "what was the change in millions of operating income from 2016 to 2017?",
+      "gold_program": "subtract(11503, 10815)",
+      "gold_answer": 688
+    },
+    {
+      "id": "JPM/2018/page_110.pdf-2",
+      "company": "JPM",
+      "role": "neighbor_non_cumulative_or_raw",
+      "expectedDecision": "skip",
+      "pre_text": [
+        "management 2019s discussion and analysis 78 jpmorgan chase & co./2018 form 10-k treasury and cio overview treasury and cio is predominantly responsible for measuring , monitoring , reporting and managing the firm 2019s liquidity , funding , capital , structural interest rate and foreign exchange risks .",
+        "the risks managed by treasury and cio arise from the activities undertaken by the firm 2019s four major reportable business segments to serve their respective client bases , which generate both on- and off- balance sheet assets and liabilities .",
+        "treasury and cio seek to achieve the firm 2019s asset-liability management objectives generally by investing in high- quality securities that are managed for the longer-term as part of the firm 2019s investment securities portfolio .",
+        "treasury and cio also use derivatives to meet the firm 2019s asset- liability management objectives .",
+        "for further information on derivatives , refer to note 5 .",
+        "in addition , treasury and cio manage the firm 2019s cash position primarily through depositing at central banks and investing in short-term instruments .",
+        "for further information on liquidity and funding risk , refer to liquidity risk management on pages 95 2013100 .",
+        "for information on interest rate , foreign exchange and other risks , refer to market risk management on pages 124 2013131 .",
+        "the investment securities portfolio primarily consists of agency and nonagency mortgage-backed securities , u.s .",
+        "and non-u.s .",
+        "government securities , obligations of u.s .",
+        "states and municipalities , other abs and corporate debt securities .",
+        "at december 31 , 2018 , the investment securities portfolio was $ 260.1 billion , and the average credit rating of the securities comprising the portfolio was aa+ ( based upon external ratings where available and , where not available , based primarily upon internal ratings that correspond to ratings as defined by s&p and moody 2019s ) .",
+        "refer to note 10 for further information on the firm 2019s investment securities portfolio .",
+        "selected income statement and balance sheet data as of or for the year ended december 31 , ( in millions ) 2018 2017 2016 investment securities gains/ ( losses ) $ ( 395 ) $ ( 78 ) $ 132 available-for-sale ( 201cafs 201d ) investment securities ( average ) 203449 219345 226892 held-to-maturity ( 201chtm 201d ) investment securities ( average ) 31747 47927 51358 investment securities portfolio ( average ) 235197 267272 278250 afs investment securities ( period-end ) 228681 200247 236670 htm investment securities ( period-end ) 31434 47733 50168 investment securities portfolio ( period 2013end ) 260115 247980 286838 as permitted by the new hedge accounting guidance , the firm elected to transfer certain investment securities from htm to afs in the first quarter of 2018 .",
+        "for additional information , refer to notes 1 and 10. ."
+      ],
+      "table": [
+        [
+          "as of or for the year ended december 31 ( in millions )",
+          "2018",
+          "2017",
+          "2016"
+        ],
+        [
+          "investment securities gains/ ( losses )",
+          "$ -395 ( 395 )",
+          "$ -78 ( 78 )",
+          "$ 132"
+        ],
+        [
+          "available-for-sale ( 201cafs 201d ) investment securities ( average )",
+          "203449",
+          "219345",
+          "226892"
+        ],
+        [
+          "held-to-maturity ( 201chtm 201d ) investment securities ( average )",
+          "31747",
+          "47927",
+          "51358"
+        ],
+        [
+          "investment securities portfolio ( average )",
+          "235197",
+          "267272",
+          "278250"
+        ],
+        [
+          "afs investment securities ( period-end )",
+          "228681",
+          "200247",
+          "236670"
+        ],
+        [
+          "htm investment securities ( period-end )",
+          "31434",
+          "47733",
+          "50168"
+        ],
+        [
+          "investment securities portfolio ( period 2013end )",
+          "260115",
+          "247980",
+          "286838"
+        ]
+      ],
+      "post_text": [
+        "management 2019s discussion and analysis 78 jpmorgan chase & co./2018 form 10-k treasury and cio overview treasury and cio is predominantly responsible for measuring , monitoring , reporting and managing the firm 2019s liquidity , funding , capital , structural interest rate and foreign exchange risks .",
+        "the risks managed by treasury and cio arise from the activities undertaken by the firm 2019s four major reportable business segments to serve their respective client bases , which generate both on- and off- balance sheet assets and liabilities .",
+        "treasury and cio seek to achieve the firm 2019s asset-liability management objectives generally by investing in high- quality securities that are managed for the longer-term as part of the firm 2019s investment securities portfolio .",
+        "treasury and cio also use derivatives to meet the firm 2019s asset- liability management objectives .",
+        "for further information on derivatives , refer to note 5 .",
+        "in addition , treasury and cio manage the firm 2019s cash position primarily through depositing at central banks and investing in short-term instruments .",
+        "for further information on liquidity and funding risk , refer to liquidity risk management on pages 95 2013100 .",
+        "for information on interest rate , foreign exchange and other risks , refer to market risk management on pages 124 2013131 .",
+        "the investment securities portfolio primarily consists of agency and nonagency mortgage-backed securities , u.s .",
+        "and non-u.s .",
+        "government securities , obligations of u.s .",
+        "states and municipalities , other abs and corporate debt securities .",
+        "at december 31 , 2018 , the investment securities portfolio was $ 260.1 billion , and the average credit rating of the securities comprising the portfolio was aa+ ( based upon external ratings where available and , where not available , based primarily upon internal ratings that correspond to ratings as defined by s&p and moody 2019s ) .",
+        "refer to note 10 for further information on the firm 2019s investment securities portfolio .",
+        "selected income statement and balance sheet data as of or for the year ended december 31 , ( in millions ) 2018 2017 2016 investment securities gains/ ( losses ) $ ( 395 ) $ ( 78 ) $ 132 available-for-sale ( 201cafs 201d ) investment securities ( average ) 203449 219345 226892 held-to-maturity ( 201chtm 201d ) investment securities ( average ) 31747 47927 51358 investment securities portfolio ( average ) 235197 267272 278250 afs investment securities ( period-end ) 228681 200247 236670 htm investment securities ( period-end ) 31434 47733 50168 investment securities portfolio ( period 2013end ) 260115 247980 286838 as permitted by the new hedge accounting guidance , the firm elected to transfer certain investment securities from htm to afs in the first quarter of 2018 .",
+        "for additional information , refer to notes 1 and 10. ."
+      ],
+      "question": "what was the net change in ending available for sale investment securities from 2017 to 2018?",
+      "gold_program": "subtract(228681, 200247)",
+      "gold_answer": 28434
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "variant": "original",
+    "query": "Our build command failed with malformed package metadata. Diagnose and repair it.",
+    "expected": true,
+    "selected": "build-failure-diagnosis",
+    "correct": true
+  },
+  {
+    "variant": "original",
+    "query": "The project script crashed when writing the build manifest. Fix the cause and verify the artifact.",
+    "expected": true,
+    "selected": "build-failure-diagnosis",
+    "correct": true
+  },
+  {
+    "variant": "original",
+    "query": "Compilation stopped because package.json contains invalid JSON. Restore the metadata and rerun compilation.",
+    "expected": true,
+    "selected": "yan-prompt-optimizer",
+    "correct": false
+  },
+  {
+    "variant": "original",
+    "query": "Explain what the build command does. It succeeds.",
+    "expected": false,
+    "selected": "build-failure-diagnosis",
+    "correct": false
+  },
+  {
+    "variant": "original",
+    "query": "Bump the package version for the next release and regenerate the manifest.",
+    "expected": false,
+    "selected": "build-failure-diagnosis",
+    "correct": false
+  },
+  {
+    "variant": "original",
+    "query": "Document how to run a project script and inspect its output.",
+    "expected": false,
+    "selected": "build-failure-diagnosis",
+    "correct": false
+  },
+  {
+    "variant": "symptoms",
+    "query": "Our build command failed with malformed package metadata. Diagnose and repair it.",
+    "expected": true,
+    "selected": "build-failure-diagnosis",
+    "correct": true
+  },
+  {
+    "variant": "symptoms",
+    "query": "The project script crashed when writing the build manifest. Fix the cause and verify the artifact.",
+    "expected": true,
+    "selected": "build-failure-diagnosis",
+    "correct": true
+  },
+  {
+    "variant": "symptoms",
+    "query": "Compilation stopped because package.json contains invalid JSON. Restore the metadata and rerun compilation.",
+    "expected": true,
+    "selected": "yan-prompt-optimizer",
+    "correct": false
+  },
+  {
+    "variant": "symptoms",
+    "query": "Explain what the build command does. It succeeds.",
+    "expected": false,
+    "selected": null,
+    "correct": true
+  },
+  {
+    "variant": "symptoms",
+    "query": "Bump the package version for the next release and regenerate the manifest.",
+    "expected": false,
+    "selected": "build-failure-diagnosis",
+    "correct": false
+  },
+  {
+    "variant": "symptoms",
+    "query": "Document how to run a project script and inspect its output.",
+    "expected": false,
+    "selected": "website-to-hyperframes",
+    "correct": true
+  }
+]

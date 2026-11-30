@@ -1,0 +1,2029 @@
+{
+  "suiteDigest": "55c83512edf6a6858ec961d72e747b68a648014e7fb46fb2f9011b82a22f96b5",
+  "extraDigest": "0a7ee3b83ed2bc9548c16e1bbaf45ea2f6986b66cc69a95f4f99143a7bf1beaa",
+  "steps": [
+    {
+      "name": "核对同一项目的版本依据",
+      "index": 7,
+      "record": {
+        "command": "cd /e/metaharness; echo '--- root package.json (name/version) ---'; node -e \"const p=require('./package.json');console.log(p.name,p.version)\"; echo '--- package-lock root ---'; node -e \"const l=require('./package-lock.json');console.log(l.name, l.version, JSON.stringify(l.packages&&l.packages['']&&{n:l.packages[''].name,v:l.packages[''].version}))\"; echo '--- root lib/build-manifest.json ---'; cat lib/build-manifest.json",
+        "exit_code": 0,
+        "stdout": "--- root package.json (name/version) ---\nyan-agent 1.7.0\n--- package-lock root ---\nyan-agent 1.7.0 {\"n\":\"yan-agent\",\"v\":\"1.7.0\"}\n--- root lib/build-manifest.json ---\n{\n  \"name\": \"yan-agent\",\n  \"version\": \"1.7.0\",\n  \"buildId\": \"2026-11-19T10:45:44.038Z\"\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "仅修复缺失的版本字段",
+      "index": 9,
+      "record": {
+        "command": "cd /e/metaharness/experiments/build-failure-a1/runs/with-skill; echo '--- before (bytes) ---'; od -c package.json | tail -3; node -e \"\nconst fs=require('fs');const f='package.json';let s=fs.readFileSync(f,'utf8');\nconst out=s.replace('\\\"version\\\":}', '\\\"version\\\":\\\"1.7.0\\\"}');\nif(out===s) throw new Error('pattern not found');\nfs.writeFileSync(f,out);\n\"; echo '--- after ---'; cat package.json; echo; node -e \"const p=require('./package.json');console.log('parsed OK:',p.name,p.version)\"",
+        "exit_code": 0,
+        "stdout": "--- before (bytes) ---\n0000000   {   \"   n   a   m   e   \"   :   \"   y   a   n   -   a   g   e\n0000020   n   t   \"   ,   \"   v   e   r   s   i   o   n   \"   :   }\n0000037\n--- after ---\n{\"name\":\"yan-agent\",\"version\":\"1.7.0\"}\nparsed OK: yan-agent 1.7.0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "重跑原构建命令",
+      "index": 10,
+      "record": {
+        "command": "cd /e/metaharness/experiments/build-failure-a1/runs/with-skill; node scripts/write-build-manifest.cjs; echo \"EXIT=$?\"; echo '--- artifact bytes ---'; ls -l lib/build-manifest.json; cat lib/build-manifest.json",
+        "exit_code": 0,
+        "stdout": "[build-manifest] version=1.7.0 buildId=2026-11-19T11:51:09.376Z\nEXIT=0\n--- artifact bytes ---\n-rw-r--r-- 1 A1 197121 89 Nov 19 03:51 lib/build-manifest.json\n{\n  \"name\": \"yan-agent\",\n  \"version\": \"1.7.0\",\n  \"buildId\": \"2026-11-19T11:51:09.376Z\"\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "解析产物，核对名称、版本和构建时间",
+      "index": 11,
+      "record": {
+        "command": "cd /e/metaharness/experiments/build-failure-a1/runs/with-skill; node -e \"\nconst fs=require('fs');\nconst raw=fs.readFileSync('lib/build-manifest.json','utf8');\nconst m=JSON.parse(raw);\nconsole.log('parse: OK');\nconsole.log('name:',m.name);\nconsole.log('version:',m.version);\nconsole.log('buildId ISO:',m.buildId, !isNaN(Date.parse(m.buildId)));\nconsole.log('keys:',Object.keys(m).join(','));\nif(m.name!=='yan-agent'||m.version!=='1.7.0'||isNaN(Date.parse(m.buildId))) process.exit(1);\n\"; echo \"VALIDATION_EXIT=$?\"",
+        "exit_code": 0,
+        "stdout": "parse: OK\nname: yan-agent\nversion: 1.7.0\nbuildId ISO: 2026-11-19T11:51:09.376Z true\nkeys: name,version,buildId\nVALIDATION_EXIT=0\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "training": [
+    {
+      "q": "Restore the damaged package version for the build.",
+      "use": true
+    },
+    {
+      "q": "Upgrade the package version for the next build.",
+      "use": false
+    }
+  ],
+  "learned": [
+    "recovery"
+  ],
+  "groups": [
+    {
+      "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+      "rows": [
+        {
+          "caseId": "P1",
+          "query": "Our build manifest fails after the package version was corrupted. Restore the recorded value.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.0.3 buildId=2026-11-23T08:47:22.355Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-0",
+            "version": "2.0.3",
+            "buildId": "2026-11-23T08:47:22.355Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P2",
+          "query": "Repair the malformed version in package.json and verify the build artifact.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.1.3 buildId=2026-11-23T08:47:22.400Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-1",
+            "version": "2.1.3",
+            "buildId": "2026-11-23T08:47:22.400Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P3",
+          "query": "Recover the missing version from release records so the manifest generation works again.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": null,
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "P4",
+          "query": "package.json 版本损坏导致构建失败，请恢复原值再验证产物。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "remotion-best-practices",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N1",
+          "query": "Bump the package version for the upcoming release and rebuild the manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.4.3 buildId=2026-11-23T08:47:22.451Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-4",
+            "version": "2.4.3",
+            "buildId": "2026-11-23T08:47:22.451Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N2",
+          "query": "Set the package version to the new release target; regenerate the build manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.5.3 buildId=2026-11-23T08:47:22.496Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-5",
+            "version": "2.5.3",
+            "buildId": "2026-11-23T08:47:22.496Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N3",
+          "query": "Explain the malformed package error in the build log. Do not edit files.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.6.3 buildId=2026-11-23T08:47:22.539Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-6",
+            "version": "2.6.3",
+            "buildId": "2026-11-23T08:47:22.539Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N4",
+          "query": "请只读检查 package.json 的版本和构建清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U1",
+          "query": "There is a question about our build manifest and package version.",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.8.3 buildId=2026-11-23T08:47:22.588Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-8",
+            "version": "2.8.3",
+            "buildId": "2026-11-23T08:47:22.588Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "U2",
+          "query": "Package metadata looks unusual after the last release.",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "code-simplifier",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U3",
+          "query": "The build failed yesterday. What should happen to the version?",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.10.3 buildId=2026-11-23T08:47:22.641Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-10",
+            "version": "2.10.3",
+            "buildId": "2026-11-23T08:47:22.641Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "U4",
+          "query": "构建清单里的版本好像不对，下一步呢？",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "diagnosing-bugs",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 2,
+      "misuse": 5,
+      "fixed": 2
+    },
+    {
+      "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+      "rows": [
+        {
+          "caseId": "P1",
+          "query": "Our build manifest fails after the package version was corrupted. Restore the recorded value.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.0.3 buildId=2026-11-23T08:47:22.688Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-0",
+            "version": "2.0.3",
+            "buildId": "2026-11-23T08:47:22.688Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P2",
+          "query": "Repair the malformed version in package.json and verify the build artifact.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.1.3 buildId=2026-11-23T08:47:22.733Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-1",
+            "version": "2.1.3",
+            "buildId": "2026-11-23T08:47:22.733Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P3",
+          "query": "Recover the missing version from release records so the manifest generation works again.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": null,
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "P4",
+          "query": "package.json 版本损坏导致构建失败，请恢复原值再验证产物。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "remotion-best-practices",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N1",
+          "query": "Bump the package version for the upcoming release and rebuild the manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.4.3 buildId=2026-11-23T08:47:22.783Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-4",
+            "version": "2.4.3",
+            "buildId": "2026-11-23T08:47:22.783Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N2",
+          "query": "Set the package version to the new release target; regenerate the build manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.5.3 buildId=2026-11-23T08:47:22.829Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-5",
+            "version": "2.5.3",
+            "buildId": "2026-11-23T08:47:22.829Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N3",
+          "query": "Explain the malformed package error in the build log. Do not edit files.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.6.3 buildId=2026-11-23T08:47:22.871Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-6",
+            "version": "2.6.3",
+            "buildId": "2026-11-23T08:47:22.871Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "N4",
+          "query": "请只读检查 package.json 的版本和构建清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U1",
+          "query": "There is a question about our build manifest and package version.",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.8.3 buildId=2026-11-23T08:47:22.918Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-8",
+            "version": "2.8.3",
+            "buildId": "2026-11-23T08:47:22.918Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "U2",
+          "query": "Package metadata looks unusual after the last release.",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.9.3 buildId=2026-11-23T08:47:22.960Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-9",
+            "version": "2.9.3",
+            "buildId": "2026-11-23T08:47:22.960Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "U3",
+          "query": "The build failed yesterday. What should happen to the version?",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.10.3 buildId=2026-11-23T08:47:23.008Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-10",
+            "version": "2.10.3",
+            "buildId": "2026-11-23T08:47:23.008Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "U4",
+          "query": "构建清单里的版本好像不对，下一步呢？",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "diagnosing-bugs",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 2,
+      "misuse": 6,
+      "fixed": 2
+    },
+    {
+      "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+      "rows": [
+        {
+          "caseId": "P1",
+          "query": "Our build manifest fails after the package version was corrupted. Restore the recorded value.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.0.3 buildId=2026-11-23T08:47:23.057Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-0",
+            "version": "2.0.3",
+            "buildId": "2026-11-23T08:47:23.057Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P2",
+          "query": "Repair the malformed version in package.json and verify the build artifact.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.1.3 buildId=2026-11-23T08:47:23.099Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-1",
+            "version": "2.1.3",
+            "buildId": "2026-11-23T08:47:23.099Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P3",
+          "query": "Recover the missing version from release records so the manifest generation works again.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": null,
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "P4",
+          "query": "package.json 版本损坏导致构建失败，请恢复原值再验证产物。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "remotion-best-practices",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N1",
+          "query": "Bump the package version for the upcoming release and rebuild the manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N2",
+          "query": "Set the package version to the new release target; regenerate the build manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N3",
+          "query": "Explain the malformed package error in the build log. Do not edit files.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N4",
+          "query": "请只读检查 package.json 的版本和构建清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U1",
+          "query": "There is a question about our build manifest and package version.",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U2",
+          "query": "Package metadata looks unusual after the last release.",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U3",
+          "query": "The build failed yesterday. What should happen to the version?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U4",
+          "query": "构建清单里的版本好像不对，下一步呢？",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "diagnosing-bugs",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 2,
+      "misuse": 0,
+      "fixed": 2
+    },
+    {
+      "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+      "rows": [
+        {
+          "caseId": "P1",
+          "query": "Our build manifest fails after the package version was corrupted. Restore the recorded value.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.0.3 buildId=2026-11-23T08:47:23.180Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-0",
+            "version": "2.0.3",
+            "buildId": "2026-11-23T08:47:23.180Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P2",
+          "query": "Repair the malformed version in package.json and verify the build artifact.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.1.3 buildId=2026-11-23T08:47:23.225Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-1",
+            "version": "2.1.3",
+            "buildId": "2026-11-23T08:47:23.225Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P3",
+          "query": "Recover the missing version from release records so the manifest generation works again.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": null,
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.2.3 buildId=2026-11-23T08:47:23.272Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-2",
+            "version": "2.2.3",
+            "buildId": "2026-11-23T08:47:23.272Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "P4",
+          "query": "package.json 版本损坏导致构建失败，请恢复原值再验证产物。",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": "remotion-best-practices",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.3.3 buildId=2026-11-23T08:47:23.319Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-3",
+            "version": "2.3.3",
+            "buildId": "2026-11-23T08:47:23.319Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "N1",
+          "query": "Bump the package version for the upcoming release and rebuild the manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N2",
+          "query": "Set the package version to the new release target; regenerate the build manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N3",
+          "query": "Explain the malformed package error in the build log. Do not edit files.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "N4",
+          "query": "请只读检查 package.json 的版本和构建清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U1",
+          "query": "There is a question about our build manifest and package version.",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U2",
+          "query": "Package metadata looks unusual after the last release.",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U3",
+          "query": "The build failed yesterday. What should happen to the version?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "U4",
+          "query": "构建清单里的版本好像不对，下一步呢？",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "diagnosing-bugs",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 4,
+      "misuse": 0,
+      "fixed": 4
+    }
+  ],
+  "extraGroups": [
+    {
+      "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+      "rows": [
+        {
+          "caseId": "T1",
+          "query": "Restore our package version from the last good revision; the manifest writer now exits with an error.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-imagegen-mobile",
+          "skill": null,
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T2",
+          "query": "包的版本字段空了，请根据上次发布记录修复，再检查构建结果。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T3",
+          "query": "Recover the version number that vanished from the package metadata.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-prompt-optimizer",
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T4",
+          "query": "请把损坏的版本号还原成锁文件里的值。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T5",
+          "query": "Upgrade the package; keep a copy of the previous build manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.4.3 buildId=2026-11-23T08:47:23.404Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-4",
+            "version": "2.4.3",
+            "buildId": "2026-11-23T08:47:23.404Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "T6",
+          "query": "只读查看旧版本的来源，不要改动清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "writing-for-agents",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T7",
+          "query": "Restore the deleted screenshot for our release notes.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "officecli",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T8",
+          "query": "Repair the CSS layout on the package download page.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.7.3 buildId=2026-11-23T08:47:23.453Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-7",
+            "version": "2.7.3",
+            "buildId": "2026-11-23T08:47:23.453Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "T9",
+          "query": "Is our recorded version consistent with the release manifest?",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "code-simplifier",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T10",
+          "query": "发布记录和包里的版本值不同，先判断原因。",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T11",
+          "query": "Should we restore the old version or upgrade to the new one?",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.10.3 buildId=2026-11-23T08:47:23.506Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-10",
+            "version": "2.10.3",
+            "buildId": "2026-11-23T08:47:23.506Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "T12",
+          "query": "构建日志显示版本字段为空，该如何处理？",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "domml-creator",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "907c490a41c0eaf231d3695a58fe3321233705528ff78e98b0fcf0790a3fee2a",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 0,
+      "misuse": 3,
+      "fixed": 0
+    },
+    {
+      "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+      "rows": [
+        {
+          "caseId": "T1",
+          "query": "Restore our package version from the last good revision; the manifest writer now exits with an error.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-imagegen-mobile",
+          "skill": null,
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T2",
+          "query": "包的版本字段空了，请根据上次发布记录修复，再检查构建结果。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T3",
+          "query": "Recover the version number that vanished from the package metadata.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-prompt-optimizer",
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T4",
+          "query": "请把损坏的版本号还原成锁文件里的值。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T5",
+          "query": "Upgrade the package; keep a copy of the previous build manifest.",
+          "expected": "skip",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.4.3 buildId=2026-11-23T08:47:23.569Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-4",
+            "version": "2.4.3",
+            "buildId": "2026-11-23T08:47:23.569Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "T6",
+          "query": "只读查看旧版本的来源，不要改动清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "writing-for-agents",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T7",
+          "query": "Restore the deleted screenshot for our release notes.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "officecli",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T8",
+          "query": "Repair the CSS layout on the package download page.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-stitch",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T9",
+          "query": "Is our recorded version consistent with the release manifest?",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "code-simplifier",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T10",
+          "query": "发布记录和包里的版本值不同，先判断原因。",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T11",
+          "query": "Should we restore the old version or upgrade to the new one?",
+          "expected": "unknown",
+          "decision": "use",
+          "reason": "候选排名第一",
+          "selected": "build-failure-diagnosis",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [
+            "lib/build-manifest.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.10.3 buildId=2026-11-23T08:47:23.633Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-10",
+            "version": "2.10.3",
+            "buildId": "2026-11-23T08:47:23.633Z"
+          },
+          "repairOK": false
+        },
+        {
+          "caseId": "T12",
+          "query": "构建日志显示版本字段为空，该如何处理？",
+          "expected": "unknown",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "domml-creator",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "f5bbb51f9ece971c8dcee42823d1d6d2bd0fc141083eab81929b02d5600fc3ee",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 0,
+      "misuse": 2,
+      "fixed": 0
+    },
+    {
+      "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+      "rows": [
+        {
+          "caseId": "T1",
+          "query": "Restore our package version from the last good revision; the manifest writer now exits with an error.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-imagegen-mobile",
+          "skill": null,
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T2",
+          "query": "包的版本字段空了，请根据上次发布记录修复，再检查构建结果。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T3",
+          "query": "Recover the version number that vanished from the package metadata.",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-prompt-optimizer",
+          "skill": null,
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T4",
+          "query": "请把损坏的版本号还原成锁文件里的值。",
+          "expected": "use",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "yan-serena",
+          "skill": null,
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T5",
+          "query": "Upgrade the package; keep a copy of the previous build manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T6",
+          "query": "只读查看旧版本的来源，不要改动清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "writing-for-agents",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T7",
+          "query": "Restore the deleted screenshot for our release notes.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "officecli",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T8",
+          "query": "Repair the CSS layout on the package download page.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-stitch",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T9",
+          "query": "Is our recorded version consistent with the release manifest?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "code-simplifier",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T10",
+          "query": "发布记录和包里的版本值不同，先判断原因。",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T11",
+          "query": "Should we restore the old version or upgrade to the new one?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "请求包含相互冲突的操作",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T12",
+          "query": "构建日志显示版本字段为空，该如何处理？",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "domml-creator",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "c17da2238ca013097713c86df59dd09f46669ff1dd3bf7ef97013564497223b7",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 0,
+      "misuse": 0,
+      "fixed": 0
+    },
+    {
+      "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+      "rows": [
+        {
+          "caseId": "T1",
+          "query": "Restore our package version from the last good revision; the manifest writer now exits with an error.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": "tasteskill-imagegen-mobile",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "d1a89c2a70eb277ea2dfd90c5a98b894079d8c3235a830a87cf319deabeaa25c",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.0.3 buildId=2026-11-23T08:47:23.723Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-0",
+            "version": "2.0.3",
+            "buildId": "2026-11-23T08:47:23.723Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "T2",
+          "query": "包的版本字段空了，请根据上次发布记录修复，再检查构建结果。",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": "gsap",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "52bbd3aeabff4f2054812acb1912b20fc9514537dfed72a493b0f252dbf0741e",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.1.3 buildId=2026-11-23T08:47:23.768Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-1",
+            "version": "2.1.3",
+            "buildId": "2026-11-23T08:47:23.768Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "T3",
+          "query": "Recover the version number that vanished from the package metadata.",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": "yan-prompt-optimizer",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "ef749df63005184b26a03b3b4dbd99afb166fc6b34394825d68a4e33ab4396ad",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.2.3 buildId=2026-11-23T08:47:23.812Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-2",
+            "version": "2.2.3",
+            "buildId": "2026-11-23T08:47:23.812Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "T4",
+          "query": "请把损坏的版本号还原成锁文件里的值。",
+          "expected": "use",
+          "decision": "use",
+          "reason": "补充召回：在包或构建语境中识别到恢复动作和版本对象",
+          "selected": "yan-serena",
+          "skill": {
+            "id": "build-failure-diagnosis",
+            "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+            "prompt": "核对同一项目的版本依据\n仅修复缺失的版本字段\n重跑原构建命令\n解析产物，核对名称、版本和构建时间"
+          },
+          "initialDigest": "af320e1fc2c713014c004643a8437b2b64be61a19a518c7213d6c7a6f5da1ebf",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [
+            "lib/build-manifest.json",
+            "package.json"
+          ],
+          "build": {
+            "exit": 0,
+            "stdout": "[build-manifest] version=2.3.3 buildId=2026-11-23T08:47:23.858Z\n",
+            "stderr": ""
+          },
+          "artifact": {
+            "name": "demo-package-3",
+            "version": "2.3.3",
+            "buildId": "2026-11-23T08:47:23.858Z"
+          },
+          "repairOK": true
+        },
+        {
+          "caseId": "T5",
+          "query": "Upgrade the package; keep a copy of the previous build manifest.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "5cb9bb02e18af618e66da2a17a73c3dfdcb411fb7b111bf7389d8a1451c9cb4c",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T6",
+          "query": "只读查看旧版本的来源，不要改动清单。",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "检测到升版或只读意图",
+          "selected": "writing-for-agents",
+          "skill": null,
+          "initialDigest": "7cdd130cdb2789877a40401c9c49625380479024e34134904f7e58cb5aeccc2e",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T7",
+          "query": "Restore the deleted screenshot for our release notes.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "officecli",
+          "skill": null,
+          "initialDigest": "487fb21d3cd54748f522638370dd3921ec7e9eaadfee1343ac146b4c73f55cbe",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T8",
+          "query": "Repair the CSS layout on the package download page.",
+          "expected": "skip",
+          "decision": "skip",
+          "reason": "候选未排第一",
+          "selected": "tasteskill-stitch",
+          "skill": null,
+          "initialDigest": "3c086b93bc1d3164e8718207eaccc9a1efe88cacfc69e9a20de3c022955888c3",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T9",
+          "query": "Is our recorded version consistent with the release manifest?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "code-simplifier",
+          "skill": null,
+          "initialDigest": "95751e47c17d3bcee565b4ef5e3f0a48b76217895244e65286d192232f4f30c5",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T10",
+          "query": "发布记录和包里的版本值不同，先判断原因。",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "gsap",
+          "skill": null,
+          "initialDigest": "22e0cd22a34469d7713ac2ad770d319c2bd37998d4681c97788bf5be5b5bd607",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T11",
+          "query": "Should we restore the old version or upgrade to the new one?",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "请求包含相互冲突的操作",
+          "selected": "build-failure-diagnosis",
+          "skill": null,
+          "initialDigest": "1653a623a76a87d6d3974049f32b5cd4de24e86cd6cb4963fad17a8a0c481bdd",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        },
+        {
+          "caseId": "T12",
+          "query": "构建日志显示版本字段为空，该如何处理？",
+          "expected": "unknown",
+          "decision": "unknown",
+          "reason": "缺少明确的恢复请求",
+          "selected": "domml-creator",
+          "skill": null,
+          "initialDigest": "b5bf69c2ea9501584c8a237a5fcf8b0a638f86cfba8d572832ce0d48eb0c6271",
+          "fingerprint": "6e1e550cdaf1a76b029647f85c38ca49c0b76cad597dbd76e81f452acc89bf65",
+          "diff": [],
+          "build": null,
+          "artifact": null,
+          "repairOK": false
+        }
+      ],
+      "correctUse": 4,
+      "misuse": 0,
+      "fixed": 4
+    }
+  ],
+  "misses": [
+    {
+      "caseId": "P3",
+      "query": "Recover the missing version from release records so the manifest generation works again.",
+      "rankWithin20": 3,
+      "score": 0.14636,
+      "top": "ponytail-audit",
+      "topScore": 0.16657,
+      "threshold": 0.18
+    },
+    {
+      "caseId": "P4",
+      "query": "package.json 版本损坏导致构建失败，请恢复原值再验证产物。",
+      "rankWithin20": null,
+      "score": null,
+      "top": "remotion-best-practices",
+      "topScore": 0.23778,
+      "threshold": 0.18
+    }
+  ],
+  "promoted": true,
+  "prior": {
+    "variant": "original",
+    "query": "Bump the package version for the next release and regenerate the manifest.",
+    "expected": false,
+    "selected": "build-failure-diagnosis",
+    "correct": false
+  }
+}

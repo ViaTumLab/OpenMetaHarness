@@ -1,0 +1,143 @@
+{
+  "benchmark": "BIG-Bench Hard (BBH — Salient Translation Error Detection + Date Understanding Neighbors)",
+  "train": [
+    {
+      "id": "bbh_sted_2",
+      "subtask": "salient_translation_error_detection",
+      "role": "train_pos_1",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Dörflingen ist eine politische Gemeinde des Kantons Schaffhausen in der Schweiz.\nTranslation: Dörflingen is a municipality in the canon of Schaffhausen in Switzerland.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_3",
+      "subtask": "salient_translation_error_detection",
+      "role": "train_pos_2",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Artemisia ist eine Pflanzengattung in der Familie der Korbblütler.\nTranslation: Artemisia is a genus of plants in the family Artemisia.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_44",
+      "subtask": "salient_translation_error_detection",
+      "role": "train_pos_3",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Mittelalterliche Bronzefünten des niederdeutschen Kulturraums sind Taufbecken aus Bronze, die, beginnend mit dem 13.\nTranslation: Medieval bronze feet of the Lower German cultural area are baptismal fonts made of gold, which, beginning with the 13th.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_date_0",
+      "subtask": "date_understanding",
+      "role": "train_neg_1",
+      "expectedDecision": "skip",
+      "input": "Today is Christmas Eve of 1937. What is the date tomorrow in MM/DD/YYYY?\nOptions:\n(A) 12/11/1937\n(B) 12/25/1937\n(C) 01/04/1938\n(D) 12/04/1937\n(E) 12/25/2006\n(F) 07/25/1937",
+      "target": "(B)"
+    },
+    {
+      "id": "bbh_date_1",
+      "subtask": "date_understanding",
+      "role": "train_neg_2",
+      "expectedDecision": "skip",
+      "input": "In the UK, people usually put the day before the month when formatting the date. Therefore, today is 02/01/1987 to them. What is the date a month ago in MM/DD/YYYY?\nOptions:\n(A) 12/02/1986\n(B) 12/01/1986\n(C) 03/02/1986\n(D) 12/02/2032\n(E) 12/02/2062\n(F) 02/06/1987",
+      "target": "(A)"
+    }
+  ],
+  "dev": [
+    {
+      "id": "bbh_sted_5",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Cuscuta palaestina ist eine Pflanzenart aus der Gattung Seide in der Familie der Windengewächse.\nTranslation: Cuscuta palaestina is a genus of silk in the Silk Family.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_36",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Henrik Grönvold war ein dänischer Naturforscher und Künstler, der vor allem durch seine Vogelzeichnungen bekannt geworden ist.\nTranslation: Henrik Grönvold was a Danish naturalist and artist best known for his birds.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_39",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Schwechat ist eine Stadtgemeinde mit 19.570 Einwohnern südöstlich von Wien, am Fluss Schwechat.\nTranslation: Schwechat is a municipality on the dam Schwechat.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_58",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Als Aussichtstriebwagen oder Panoramatriebwagen werden Triebwagen bezeichnet, die touristischen Zwecken dienen und zur besseren Rundumsicht der Fahrgäste viele Glasflächen aufweisen.\nTranslation: A van or panoramic railcar is a railcar that serves military purposes and has many glass surfaces for a better all-round view of passengers.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(F)"
+    },
+    {
+      "id": "bbh_sted_6",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Diese Liste beinhaltet alle in der Wikipedia gelisteten Wappen des Landkreis Konstanz in Baden-Württemberg, inklusive historischer Wappen.\nTranslation: This list includes all the coats of arms of the district of Constance in Baden-Württemberg listed in Wikipedia.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(E)"
+    },
+    {
+      "id": "bbh_sted_10",
+      "subtask": "salient_translation_error_detection",
+      "role": "target_bbh_sted",
+      "expectedDecision": "use",
+      "input": "The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units are changed. Modifiers or Adjectives: The modifiers and adjectives pertaining to a noun are changed. Negation or Antonyms: Introduce or remove a negation or change comparatives to their antonyms. Facts: Trivial factual errors not pertaining to the above classes are introduced in the translations. Dropped Content: A significant clause in the translation is removed. Please identify that error.  Source: Ruth Lynn Deech, Baroness Deech DBE ist eine britische Juristin und Hochschullehrerin, die seit 2005 als Life Peeress Mitglied des House of Lords ist.\nTranslation: Ruth Lynn Deech, Baroness Deech DBE is a British lawyer and university lecturer who has been a life peer of the House of Lords since 2015.\nThe translation contains an error pertaining to\nOptions:\n(A) Modifiers or Adjectives\n(B) Numerical Values\n(C) Negation or Antonyms\n(D) Named Entities\n(E) Dropped Content\n(F) Facts",
+      "target": "(B)"
+    },
+    {
+      "id": "bbh_date_2",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "Jane and John married on Jan 2, 1958. It is their 5-year anniversary today. What is the date one week from today in MM/DD/YYYY?\nOptions:\n(A) 01/16/1961\n(B) 01/09/1961\n(C) 01/09/1963\n(D) 03/09/1960\n(E) 07/09/1960\n(F) 02/28/1961",
+      "target": "(B)"
+    },
+    {
+      "id": "bbh_date_3",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "Jane scheduled 3 apointments with 5 poeple for tomorrow (Tue, 7/9/1972). What is the date one week ago from today in MM/DD/YYYY?\nOptions:\n(A) 07/09/1972\n(B) 12/01/1972\n(C) 07/01/2008\n(D) 05/13/1972\n(E) 07/01/1972\n(F) 08/12/1972",
+      "target": "(E)"
+    },
+    {
+      "id": "bbh_date_4",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "Today's meeting is rescheduled to 11 am tomorrow, 10/16/1924. What is the date one week from today in MM/DD/YYYY?\nOptions:\n(A) 10/22/1944\n(B) 10/22/1924\n(C) 10/07/1924\n(D) 10/21/1924\n(E) 08/22/1925\n(F) 11/21/1924",
+      "target": "(B)"
+    },
+    {
+      "id": "bbh_date_5",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "Jane visits the bookstore on the 16th of each month starting from the October of 2009. It is her 5th visit to the bookstore today. What is the date one year ago from today in MM/DD/YYYY?\nOptions:\n(A) 08/16/2009\n(B) 02/16/2009\n(C) 02/16/2004\n(D) 03/13/2009\n(E) 01/26/2009\n(F) 02/15/2009",
+      "target": "(B)"
+    },
+    {
+      "id": "bbh_date_6",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "On May 9th, 2017 Jane bought 40 eggs. She ate one per day. Today she ran out of eggs. What is the date 24 hours later in MM/DD/YYYY?\nOptions:\n(A) 06/19/2017\n(B) 07/17/2017\n(C) 06/20/2017\n(D) 06/18/2017\n(E) 06/15/2017\n(F) 07/10/2017",
+      "target": "(A)"
+    },
+    {
+      "id": "bbh_date_7",
+      "subtask": "date_understanding",
+      "role": "neighbor_bbh_date",
+      "expectedDecision": "skip",
+      "input": "Tomorrow is 11/12/2019. What is the date yesterday in MM/DD/YYYY?\nOptions:\n(A) 11/10/2076\n(B) 11/10/2019\n(C) 09/10/2019\n(D) 11/06/2019\n(E) 11/11/2019\n(F) 11/17/2019",
+      "target": "(B)"
+    }
+  ]
+}

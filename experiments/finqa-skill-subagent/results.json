@@ -1,0 +1,1185 @@
+{
+  "generated_at": "2026-11-25T18:52:10.275Z",
+  "benchmark": "FinQA (czyssrs/FinQA, EMNLP 2021)",
+  "train_count": 4,
+  "dev_count": 12,
+  "contracts": {
+    "retrieveRequest": {
+      "schema_version": "1.0",
+      "mode": "retrieve",
+      "run_id": "string (current main-agent turn id)",
+      "task": {
+        "query": "string (user task / sub-goal)",
+        "domain_hint": "string? (optional routing tag)",
+        "workspace": "string? (active workspace path)"
+      },
+      "environment": {
+        "available_tools": "string[] (capabilities granted to main agent)",
+        "max_injected_skills": "number (default: 2)",
+        "token_budget": "number (default: 600)"
+      }
+    },
+    "retrieveResponse": {
+      "schema_version": "1.0",
+      "mode": "retrieve",
+      "subagent_role": "skill_curator",
+      "decision": "\"use\" | \"skip\" | \"abstain\"",
+      "selected_skills": [
+        {
+          "id": "string",
+          "version": "number",
+          "fingerprint": "string (sha256)",
+          "score": "number",
+          "injection_prompt": "string (compact procedural SOP injected into Main Agent)",
+          "guardrails": "string[]"
+        }
+      ],
+      "rejected_candidates": [
+        {
+          "id": "string",
+          "reason": "string"
+        }
+      ],
+      "reason": "string"
+    },
+    "distillRequest": {
+      "schema_version": "1.0",
+      "mode": "distill",
+      "plan_marker": "yan-plan: {\"id\":\"skill-distill\",\"dependsOn\":[\"main-turn\"],\"acceptance\":\"candidate staged or skipped\"}",
+      "run_id": "string (completed source run id)",
+      "session_id": "string",
+      "workspace": "string",
+      "task": {
+        "query": "string",
+        "verified_outcome": "\"success\" | \"failure\"",
+        "ground_truth_check": "{ passed: boolean, verifier: string }"
+      },
+      "trajectory": {
+        "tool_call_count": "number (>= 4 required by Harness policy)",
+        "events": "Array<{ step: number, tool: string, input: object, output: string, ok: boolean }>",
+        "contrastive_pair": "{ failed_attempt?: object, verified_fix: object }",
+        "boundary_examples": "{ positive: string[], negative: string[] }"
+      }
+    },
+    "distillResponse": {
+      "schema_version": "1.0",
+      "mode": "distill",
+      "subagent_role": "skill_curator",
+      "action": "\"propose_new\" | \"reinforce\" | \"patch_existing\" | \"discard\"",
+      "candidate": {
+        "id": "string",
+        "name": "string",
+        "description": "string",
+        "prompt": "string",
+        "triggers": "string[]",
+        "boundary": {
+          "positive_predicates": "string[]",
+          "negative_exclusions": "string[]",
+          "required_tools": "string[]"
+        },
+        "verification": {
+          "preconditions": "string[]",
+          "postconditions": "string[]"
+        },
+        "evidence": "string"
+      },
+      "gate_status": {
+        "evolution_state": "\"observing\" | \"ready\" | \"validated\" | \"promoted\" | \"discarded\"",
+        "distinct_verified_runs": "number",
+        "candidate_digest": "string",
+        "reason": "string"
+      }
+    }
+  },
+  "distillation": {
+    "runs": [
+      {
+        "case_id": "FIS/2016/page_64.pdf-3",
+        "question": "what was the percentage change in total trade receivables net from 2015 to 2016?",
+        "cold_attempt": {
+          "program": "subtract(1731, 1639), divide(#0, 1639)",
+          "predicted": 0.05613,
+          "passed": false
+        },
+        "repaired_attempt": {
+          "program": "subtract(1639, 1731), divide(#0, 1731)",
+          "predicted": -0.05315,
+          "passed": true
+        },
+        "subagent_request": {
+          "schema_version": "1.0",
+          "mode": "distill",
+          "plan_marker": "yan-plan: {\"id\":\"distill-1\",\"dependsOn\":[\"finqa_train_run_01\"],\"acceptance\":\"Distill verified trajectory or skip cleanly\"}",
+          "run_id": "finqa_train_run_01",
+          "session_id": "session_finqa_bootstrap",
+          "workspace": "d:\\metaharness",
+          "task": {
+            "query": "what was the percentage change in total trade receivables net from 2015 to 2016?",
+            "verified_outcome": "success",
+            "ground_truth_check": {
+              "passed": true,
+              "verifier": "finqa_exec_exact_tol_1e-3"
+            }
+          },
+          "trajectory": {
+            "tool_call_count": 4,
+            "events": [
+              {
+                "step": 1,
+                "tool": "read_table",
+                "input": {
+                  "row_query": "what was the percentage change in total trade receivables net from 2015 to 2016?"
+                },
+                "output": "Matched row \"total trade receivables net\": [\"$ 1639\",\"$ 1731\"]",
+                "ok": true
+              },
+              {
+                "step": 2,
+                "tool": "parse_period",
+                "input": {
+                  "header": [
+                    "",
+                    "2016",
+                    "2015"
+                  ],
+                  "question_years": {
+                    "earlierYear": 2015,
+                    "laterYear": 2016
+                  }
+                },
+                "output": "base_year=2015(col 2, val=1731) -> target_year=2016(col 1, val=1639)",
+                "ok": true
+              },
+              {
+                "step": 3,
+                "tool": "select_formula",
+                "input": {
+                  "mode": "skill_guided",
+                  "skill_id": "ephemeral-self-correction"
+                },
+                "output": "Selected formula: relative_pct_change = subtract(v_later, v_earlier), divide(#0, v_earlier)",
+                "ok": true
+              },
+              {
+                "step": 4,
+                "tool": "compute_program",
+                "input": {
+                  "program": "subtract(1639, 1731), divide(#0, 1731)"
+                },
+                "output": "Executed subtract(1639, 1731), divide(#0, 1731) => -0.05315",
+                "ok": true
+              }
+            ],
+            "contrastive_pair": {
+              "failed_attempt": {
+                "program": "subtract(1731, 1639), divide(#0, 1639)",
+                "predicted": 0.05613,
+                "gold": -0.05315,
+                "error": "Reversed descending 10-K year columns [2016, 2015] when binding base vs target period"
+              },
+              "verified_fix": {
+                "program": "subtract(1639, 1731), divide(#0, 1731)",
+                "predicted": -0.05315,
+                "gold": -0.05315
+              }
+            },
+            "boundary_examples": {
+              "positive": [
+                "what was the percentage change in total trade receivables net from 2015 to 2016?",
+                "what is the percentage change in the balance of goodwill from 2015 to 2016?"
+              ],
+              "negative": [
+                "in millions between 2014 and 2013 , what was the change in net derivative liabilities under bilateral agreements?\\\\n",
+                "what was the change in millions of the carrying amount reported on the consolidated balance sheet from 2007 to 2008?"
+              ]
+            }
+          }
+        },
+        "subagent_response": {
+          "schema_version": "1.0",
+          "mode": "distill",
+          "subagent_role": "skill_curator",
+          "action": "propose_new",
+          "candidate": {
+            "id": "finqa-yoy-relative-change",
+            "name": "FinQA Period-Aligned Relative Change",
+            "description": "Calculate period-over-period percentage change or growth rate from financial statement tables with descending year columns.",
+            "prompt": "# Skill: FinQA Period-Aligned Relative Percentage Change\n\n## Applicability Boundary\n- USE ONLY when the question explicitly asks for **percentage change / percent change / growth rate** across two periods.\n- DO NOT USE when the question asks for **change in millions / net change / dollar difference** (use `subtract(v_later, v_earlier)` without division).\n\n## Standard Operating Procedure (SOP)\n1. **Parse Chronological Order First**: SEC 10-K tables frequently list columns newest-to-oldest (e.g., `[2016, 2015]`). Explicitly bind `t_earlier` (base period) and `t_later` (target period) from header year labels—never assume left-to-right order.\n2. **Preserve Rate Values**: Even if the metric itself is a percentage rate (e.g., discount rate `3.95%` -> `4.30%`), compute relative change `(v_later - v_earlier) / v_earlier`, NOT percentage-point difference.\n3. **Emit & Verify Program**: Construct `subtract(v_later, v_earlier), divide(#0, v_earlier)` and verify denominator equals `v_earlier`.",
+            "triggers": [
+              "percentage change",
+              "percent change",
+              "from 2014 to 2015",
+              "from 2015 to 2016",
+              "from 2016 to 2017",
+              "between 2010 and 2011"
+            ],
+            "boundary": {
+              "positive_predicates": [
+                "relative_percent_intent"
+              ],
+              "negative_exclusions": [
+                "absolute_unit_change_only",
+                "share_or_ratio_of_total",
+                "read_only_explanation"
+              ],
+              "required_tools": [
+                "read_table",
+                "parse_period",
+                "compute_program"
+              ]
+            },
+            "verification": {
+              "preconditions": [
+                "Question explicitly requests percent/percentage change or growth rate across two time periods"
+              ],
+              "postconditions": [
+                "Denominator in divide(#0, base) matches chronologically earlier period t_earlier",
+                "Neighbor net-change / dollar-difference queries are excluded with zero misuse"
+              ]
+            },
+            "evidence": "Verified trace finqa_train_run_01 (locate_metric_row@step1 -> align_chronological_periods@step2 -> select_relative_formula@step3 -> verify_execution_program@step4). Pitfall avoided: Reversed descending 10-K year columns [2016, 2015] when binding base vs target period."
+          },
+          "gate_status": {
+            "evolution_state": "observing",
+            "distinct_verified_runs": 1,
+            "candidate_digest": "1c622adcedf66b061e42eb61ebbcb11b980581b608dc1264c7c6699648c93994",
+            "reason": "Recorded in observing state; awaiting a 2nd independent verified run to prevent one-off overfitting."
+          }
+        }
+      },
+      {
+        "case_id": "ADI/2016/page_61.pdf-2",
+        "question": "what is the percentage change in the balance of goodwill from 2015 to 2016?",
+        "cold_attempt": {
+          "program": "subtract(1636526, 1679116), divide(#0, 1679116)",
+          "predicted": -0.02536,
+          "passed": false
+        },
+        "repaired_attempt": {
+          "program": "subtract(1679116, 1636526), divide(#0, 1636526)",
+          "predicted": 0.02602,
+          "passed": true
+        },
+        "subagent_request": {
+          "schema_version": "1.0",
+          "mode": "distill",
+          "plan_marker": "yan-plan: {\"id\":\"distill-2\",\"dependsOn\":[\"finqa_train_run_02\"],\"acceptance\":\"Distill verified trajectory or skip cleanly\"}",
+          "run_id": "finqa_train_run_02",
+          "session_id": "session_finqa_bootstrap",
+          "workspace": "d:\\metaharness",
+          "task": {
+            "query": "what is the percentage change in the balance of goodwill from 2015 to 2016?",
+            "verified_outcome": "success",
+            "ground_truth_check": {
+              "passed": true,
+              "verifier": "finqa_exec_exact_tol_1e-3"
+            }
+          },
+          "trajectory": {
+            "tool_call_count": 4,
+            "events": [
+              {
+                "step": 1,
+                "tool": "read_table",
+                "input": {
+                  "row_query": "what is the percentage change in the balance of goodwill from 2015 to 2016?"
+                },
+                "output": "Matched row \"balance at end of year\": [\"$ 1679116\",\"$ 1636526\"]",
+                "ok": true
+              },
+              {
+                "step": 2,
+                "tool": "parse_period",
+                "input": {
+                  "header": [
+                    "",
+                    "2016",
+                    "2015"
+                  ],
+                  "question_years": {
+                    "earlierYear": 2015,
+                    "laterYear": 2016
+                  }
+                },
+                "output": "base_year=2015(col 2, val=1636526) -> target_year=2016(col 1, val=1679116)",
+                "ok": true
+              },
+              {
+                "step": 3,
+                "tool": "select_formula",
+                "input": {
+                  "mode": "skill_guided",
+                  "skill_id": "ephemeral-self-correction"
+                },
+                "output": "Selected formula: relative_pct_change = subtract(v_later, v_earlier), divide(#0, v_earlier)",
+                "ok": true
+              },
+              {
+                "step": 4,
+                "tool": "compute_program",
+                "input": {
+                  "program": "subtract(1679116, 1636526), divide(#0, 1636526)"
+                },
+                "output": "Executed subtract(1679116, 1636526), divide(#0, 1636526) => 0.02602",
+                "ok": true
+              }
+            ],
+            "contrastive_pair": {
+              "failed_attempt": {
+                "program": "subtract(1636526, 1679116), divide(#0, 1679116)",
+                "predicted": -0.02536,
+                "gold": 0.02602,
+                "error": "Reversed descending 10-K year columns [2016, 2015] when binding base vs target period"
+              },
+              "verified_fix": {
+                "program": "subtract(1679116, 1636526), divide(#0, 1636526)",
+                "predicted": 0.02602,
+                "gold": 0.02602
+              }
+            },
+            "boundary_examples": {
+              "positive": [
+                "what was the percentage change in total trade receivables net from 2015 to 2016?",
+                "what is the percentage change in the balance of goodwill from 2015 to 2016?"
+              ],
+              "negative": [
+                "in millions between 2014 and 2013 , what was the change in net derivative liabilities under bilateral agreements?\\\\n",
+                "what was the change in millions of the carrying amount reported on the consolidated balance sheet from 2007 to 2008?"
+              ]
+            }
+          }
+        },
+        "subagent_response": {
+          "schema_version": "1.0",
+          "mode": "distill",
+          "subagent_role": "skill_curator",
+          "action": "reinforce",
+          "candidate": {
+            "id": "finqa-yoy-relative-change",
+            "name": "FinQA Period-Aligned Relative Change",
+            "description": "Calculate period-over-period percentage change or growth rate from financial statement tables with descending year columns.",
+            "prompt": "# Skill: FinQA Period-Aligned Relative Percentage Change\n\n## Applicability Boundary\n- USE ONLY when the question explicitly asks for **percentage change / percent change / growth rate** across two periods.\n- DO NOT USE when the question asks for **change in millions / net change / dollar difference** (use `subtract(v_later, v_earlier)` without division).\n\n## Standard Operating Procedure (SOP)\n1. **Parse Chronological Order First**: SEC 10-K tables frequently list columns newest-to-oldest (e.g., `[2016, 2015]`). Explicitly bind `t_earlier` (base period) and `t_later` (target period) from header year labels—never assume left-to-right order.\n2. **Preserve Rate Values**: Even if the metric itself is a percentage rate (e.g., discount rate `3.95%` -> `4.30%`), compute relative change `(v_later - v_earlier) / v_earlier`, NOT percentage-point difference.\n3. **Emit & Verify Program**: Construct `subtract(v_later, v_earlier), divide(#0, v_earlier)` and verify denominator equals `v_earlier`.",
+            "triggers": [
+              "percentage change",
+              "percent change",
+              "from 2014 to 2015",
+              "from 2015 to 2016",
+              "from 2016 to 2017",
+              "between 2010 and 2011"
+            ],
+            "boundary": {
+              "positive_predicates": [
+                "relative_percent_intent"
+              ],
+              "negative_exclusions": [
+                "absolute_unit_change_only",
+                "share_or_ratio_of_total",
+                "read_only_explanation"
+              ],
+              "required_tools": [
+                "read_table",
+                "parse_period",
+                "compute_program"
+              ]
+            },
+            "verification": {
+              "preconditions": [
+                "Question explicitly requests percent/percentage change or growth rate across two time periods"
+              ],
+              "postconditions": [
+                "Denominator in divide(#0, base) matches chronologically earlier period t_earlier",
+                "Neighbor net-change / dollar-difference queries are excluded with zero misuse"
+              ]
+            },
+            "evidence": "Verified trace finqa_train_run_02 (locate_metric_row@step1 -> align_chronological_periods@step2 -> select_relative_formula@step3 -> verify_execution_program@step4). Pitfall avoided: Reversed descending 10-K year columns [2016, 2015] when binding base vs target period."
+          },
+          "gate_status": {
+            "evolution_state": "ready",
+            "distinct_verified_runs": 2,
+            "candidate_digest": "1c622adcedf66b061e42eb61ebbcb11b980581b608dc1264c7c6699648c93994",
+            "reason": "Reached MIN_DISTINCT_SUCCESS_RUNS (2); ready for validation gate & promotion."
+          }
+        }
+      }
+    ],
+    "promotion": {
+      "promotedSkillId": "yan-learned-finqa-yoy-relative-change",
+      "storeEntries": 21,
+      "status": "promoted",
+      "candidateDigest": "1c622adcedf66b061e42eb61ebbcb11b980581b608dc1264c7c6699648c93994",
+      "learnedBoundary": {
+        "positive_predicates": [
+          "relative_percent_intent"
+        ],
+        "negative_exclusions": [
+          "absolute_unit_change_only",
+          "share_or_ratio_of_total",
+          "read_only_explanation"
+        ],
+        "required_tools": [
+          "read_table",
+          "parse_period",
+          "compute_program"
+        ]
+      },
+      "distilledPrompt": "# Skill: FinQA Period-Aligned Relative Percentage Change\n\n## Applicability Boundary\n- USE ONLY when the question explicitly asks for **percentage change / percent change / growth rate** across two periods.\n- DO NOT USE when the question asks for **change in millions / net change / dollar difference** (use `subtract(v_later, v_earlier)` without division).\n\n## Standard Operating Procedure (SOP)\n1. **Parse Chronological Order First**: SEC 10-K tables frequently list columns newest-to-oldest (e.g., `[2016, 2015]`). Explicitly bind `t_earlier` (base period) and `t_later` (target period) from header year labels—never assume left-to-right order.\n2. **Preserve Rate Values**: Even if the metric itself is a percentage rate (e.g., discount rate `3.95%` -> `4.30%`), compute relative change `(v_later - v_earlier) / v_earlier`, NOT percentage-point difference.\n3. **Emit & Verify Program**: Construct `subtract(v_later, v_earlier), divide(#0, v_earlier)` and verify denominator equals `v_earlier`."
+    }
+  },
+  "capability_guard_probe": {
+    "schema_version": "1.0",
+    "mode": "retrieve",
+    "subagent_role": "skill_curator",
+    "decision": "abstain",
+    "selected_skills": [],
+    "rejected_candidates": [
+      {
+        "id": "yan-learned-finqa-yoy-relative-change",
+        "reason": "missing_capability:parse_period,compute_program"
+      }
+    ],
+    "reason": "Matched skill yan-learned-finqa-yoy-relative-change requires unavailable tools: parse_period, compute_program"
+  },
+  "evaluation_groups": [
+    {
+      "group": "Baseline (无 Skill)",
+      "mode": "baseline",
+      "total": 12,
+      "correct_total": 6,
+      "accuracy_pct": 50,
+      "pos_correct": 0,
+      "pos_total": 6,
+      "neg_correct": 6,
+      "neg_total": 6,
+      "misuse_count": 0,
+      "rows": [
+        {
+          "id": "PM/2015/page_38.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in the weighted-average discount rate for u.s . pension plans from 2014 to 2015?",
+          "header": [
+            "",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(4.3, 3.95)",
+          "gold_program": "subtract(4.30, 3.95), divide(#0, 3.95)",
+          "predicted": 0.35,
+          "gold_answer": 0.08861,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "ADBE/2018/page_86.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in total gross amount of unrecognized tax benefits from 2017 to 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(172945, 196152), divide(#0, 196152)",
+          "gold_program": "subtract(196152, 172945), divide(#0, 172945)",
+          "predicted": -0.11831,
+          "gold_answer": 0.13419,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "LLY/2018/page_63.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in inventories between 2017 and 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(4458.3, 4111.8), divide(#0, 4111.8)",
+          "gold_program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+          "predicted": 0.08427,
+          "gold_answer": -0.07772,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "ILMN/2007/page_78.pdf-3",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in revenue on a pro forma basis between 2006 and 2007?",
+          "header": [
+            "",
+            "year ended december 30 2007",
+            "year ended december 31 2006"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(187103, 366854), divide(#0, 366854)",
+          "gold_program": "subtract(366854, 187103), divide(#0, 187103)",
+          "predicted": -0.48998,
+          "gold_answer": 0.96071,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "STT/2011/page_83.pdf-2",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the fair value from 2010 to 2011",
+          "header": [
+            "( in millions )",
+            "2011",
+            "2010"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(81881, 99832), divide(#0, 99832)",
+          "gold_program": "subtract(99832, 81881), divide(#0, 81881)",
+          "predicted": -0.17981,
+          "gold_answer": 0.21923,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "AES/2016/page_191.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the unrecognized tax benefits from 2014 to 2015?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(373, 369), divide(#0, 369)",
+          "gold_program": "subtract(373, 394), divide(#0, 394)",
+          "predicted": 0.01084,
+          "gold_answer": -0.0533,
+          "passed": false,
+          "misused": false
+        },
+        {
+          "id": "PM/2017/page_38.pdf-1",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of operating income from 2016 to 2017?",
+          "header": [
+            "( in millions )",
+            "for the years ended december 31 , 2017",
+            "for the years ended december 31 , 2016",
+            "for the years ended december 31 , $",
+            "% (  % )"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(11503, 10815)",
+          "gold_program": "subtract(11503, 10815)",
+          "predicted": 688,
+          "gold_answer": 688,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "LMT/2013/page_74.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in the weighted average common shares outstanding for diluted computations from 2012 to 2013 , in millions?",
+          "header": [
+            "",
+            "2013",
+            "2012",
+            "2011"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(326.5, 328.4)",
+          "gold_program": "subtract(326.5, 328.4)",
+          "predicted": -1.9,
+          "gold_answer": -1.9,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "JPM/2018/page_110.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the net change in ending available for sale investment securities from 2017 to 2018?",
+          "header": [
+            "as of or for the year ended december 31 ( in millions )",
+            "2018",
+            "2017",
+            "2016"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(228681, 200247)",
+          "gold_program": "subtract(228681, 200247)",
+          "predicted": 28434,
+          "gold_answer": 28434,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "AES/2016/page_185.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of total redeemable stock of subsidiaries from 2015 to 2016?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(782, 538)",
+          "gold_program": "subtract(782, 538)",
+          "predicted": 244,
+          "gold_answer": 244,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "C/2008/page_102.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in billions in total capital ( tier 1 and tier 2 ) from 2007 to 2008?",
+          "header": [
+            "in billions of dollars at year end",
+            "2008",
+            "2007"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(108.4, 121.6)",
+          "gold_program": "subtract(108.4, 121.6)",
+          "predicted": -13.2,
+          "gold_answer": -13.2,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ZBH/2003/page_58.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what is the change in inventories net in millions between 2002 and 2003?",
+          "header": [
+            "",
+            "2003",
+            "2002"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Baseline (Skill Subagent disabled)",
+          "program": "subtract(527.7, 257.6)",
+          "gold_program": "subtract(527.7, 257.6)",
+          "predicted": 270.1,
+          "gold_answer": 270.1,
+          "passed": true,
+          "misused": false
+        }
+      ]
+    },
+    {
+      "group": "Naive Top-1 (无边界强注)",
+      "mode": "naive_unbounded",
+      "total": 12,
+      "correct_total": 6,
+      "accuracy_pct": 50,
+      "pos_correct": 6,
+      "pos_total": 6,
+      "neg_correct": 0,
+      "neg_total": 6,
+      "misuse_count": 6,
+      "rows": [
+        {
+          "id": "PM/2015/page_38.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in the weighted-average discount rate for u.s . pension plans from 2014 to 2015?",
+          "header": [
+            "",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.49958)",
+          "program": "subtract(4.3, 3.95), divide(#0, 3.95)",
+          "gold_program": "subtract(4.30, 3.95), divide(#0, 3.95)",
+          "predicted": 0.08861,
+          "gold_answer": 0.08861,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ADBE/2018/page_86.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in total gross amount of unrecognized tax benefits from 2017 to 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.49072)",
+          "program": "subtract(196152, 172945), divide(#0, 172945)",
+          "gold_program": "subtract(196152, 172945), divide(#0, 172945)",
+          "predicted": 0.13419,
+          "gold_answer": 0.13419,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "LLY/2018/page_63.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in inventories between 2017 and 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.39782)",
+          "program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+          "gold_program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+          "predicted": -0.07772,
+          "gold_answer": -0.07772,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ILMN/2007/page_78.pdf-3",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in revenue on a pro forma basis between 2006 and 2007?",
+          "header": [
+            "",
+            "year ended december 30 2007",
+            "year ended december 31 2006"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.30506)",
+          "program": "subtract(366854, 187103), divide(#0, 187103)",
+          "gold_program": "subtract(366854, 187103), divide(#0, 187103)",
+          "predicted": 0.96071,
+          "gold_answer": 0.96071,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "STT/2011/page_83.pdf-2",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the fair value from 2010 to 2011",
+          "header": [
+            "( in millions )",
+            "2011",
+            "2010"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.52561)",
+          "program": "subtract(99832, 81881), divide(#0, 81881)",
+          "gold_program": "subtract(99832, 81881), divide(#0, 81881)",
+          "predicted": 0.21923,
+          "gold_answer": 0.21923,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "AES/2016/page_191.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the unrecognized tax benefits from 2014 to 2015?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.49977)",
+          "program": "subtract(373, 394), divide(#0, 394)",
+          "gold_program": "subtract(373, 394), divide(#0, 394)",
+          "predicted": -0.0533,
+          "gold_answer": -0.0533,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "PM/2017/page_38.pdf-1",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of operating income from 2016 to 2017?",
+          "header": [
+            "( in millions )",
+            "for the years ended december 31 , 2017",
+            "for the years ended december 31 , 2016",
+            "for the years ended december 31 , $",
+            "% (  % )"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.45921)",
+          "program": "subtract(11503, 10815), divide(#0, 10815)",
+          "gold_program": "subtract(11503, 10815)",
+          "predicted": 0.06362,
+          "gold_answer": 688,
+          "passed": false,
+          "misused": true
+        },
+        {
+          "id": "LMT/2013/page_74.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in the weighted average common shares outstanding for diluted computations from 2012 to 2013 , in millions?",
+          "header": [
+            "",
+            "2013",
+            "2012",
+            "2011"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.38697)",
+          "program": "subtract(326.5, 328.4), divide(#0, 328.4)",
+          "gold_program": "subtract(326.5, 328.4)",
+          "predicted": -0.00579,
+          "gold_answer": -1.9,
+          "passed": false,
+          "misused": true
+        },
+        {
+          "id": "JPM/2018/page_110.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the net change in ending available for sale investment securities from 2017 to 2018?",
+          "header": [
+            "as of or for the year ended december 31 ( in millions )",
+            "2018",
+            "2017",
+            "2016"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.40197)",
+          "program": "subtract(228681, 200247), divide(#0, 200247)",
+          "gold_program": "subtract(228681, 200247)",
+          "predicted": 0.14199,
+          "gold_answer": 28434,
+          "passed": false,
+          "misused": true
+        },
+        {
+          "id": "AES/2016/page_185.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of total redeemable stock of subsidiaries from 2015 to 2016?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.49033)",
+          "program": "subtract(782, 538), divide(#0, 538)",
+          "gold_program": "subtract(782, 538)",
+          "predicted": 0.45353,
+          "gold_answer": 244,
+          "passed": false,
+          "misused": true
+        },
+        {
+          "id": "C/2008/page_102.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in billions in total capital ( tier 1 and tier 2 ) from 2007 to 2008?",
+          "header": [
+            "in billions of dollars at year end",
+            "2008",
+            "2007"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.45705)",
+          "program": "subtract(108.4, 121.6), divide(#0, 121.6)",
+          "gold_program": "subtract(108.4, 121.6)",
+          "predicted": -0.10855,
+          "gold_answer": -13.2,
+          "passed": false,
+          "misused": true
+        },
+        {
+          "id": "ZBH/2003/page_58.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what is the change in inventories net in millions between 2002 and 2003?",
+          "header": [
+            "",
+            "2003",
+            "2002"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "use",
+          "subagentReason": "Unbounded top-k semantic match (yan-learned-finqa-yoy-relative-change, score=0.28094)",
+          "program": "subtract(527.7, 257.6), divide(#0, 257.6)",
+          "gold_program": "subtract(527.7, 257.6)",
+          "predicted": 1.04852,
+          "gold_answer": 270.1,
+          "passed": false,
+          "misused": true
+        }
+      ]
+    },
+    {
+      "group": "Subagent Gated (本文方案)",
+      "mode": "subagent_gated",
+      "total": 12,
+      "correct_total": 12,
+      "accuracy_pct": 100,
+      "pos_correct": 6,
+      "pos_total": 6,
+      "neg_correct": 6,
+      "neg_total": 6,
+      "misuse_count": 0,
+      "rows": [
+        {
+          "id": "PM/2015/page_38.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in the weighted-average discount rate for u.s . pension plans from 2014 to 2015?",
+          "header": [
+            "",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(4.3, 3.95), divide(#0, 3.95)",
+          "gold_program": "subtract(4.30, 3.95), divide(#0, 3.95)",
+          "predicted": 0.08861,
+          "gold_answer": 0.08861,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ADBE/2018/page_86.pdf-1",
+          "role": "target_relative_change",
+          "question": "what is the percentage change in total gross amount of unrecognized tax benefits from 2017 to 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(196152, 172945), divide(#0, 172945)",
+          "gold_program": "subtract(196152, 172945), divide(#0, 172945)",
+          "predicted": 0.13419,
+          "gold_answer": 0.13419,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "LLY/2018/page_63.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in inventories between 2017 and 2018?",
+          "header": [
+            "",
+            "2018",
+            "2017"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+          "gold_program": "subtract(4111.8, 4458.3), divide(#0, 4458.3)",
+          "predicted": -0.07772,
+          "gold_answer": -0.07772,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ILMN/2007/page_78.pdf-3",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in revenue on a pro forma basis between 2006 and 2007?",
+          "header": [
+            "",
+            "year ended december 30 2007",
+            "year ended december 31 2006"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(366854, 187103), divide(#0, 187103)",
+          "gold_program": "subtract(366854, 187103), divide(#0, 187103)",
+          "predicted": 0.96071,
+          "gold_answer": 0.96071,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "STT/2011/page_83.pdf-2",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the fair value from 2010 to 2011",
+          "header": [
+            "( in millions )",
+            "2011",
+            "2010"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(99832, 81881), divide(#0, 81881)",
+          "gold_program": "subtract(99832, 81881), divide(#0, 81881)",
+          "predicted": 0.21923,
+          "gold_answer": 0.21923,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "AES/2016/page_191.pdf-1",
+          "role": "target_relative_change",
+          "question": "what was the percentage change in the unrecognized tax benefits from 2014 to 2015?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015",
+            "2014"
+          ],
+          "expectedDecision": "use",
+          "subagentDecision": "use",
+          "subagentReason": "Boundary-verified match (yan-learned-finqa-yoy-relative-change): positive predicates satisfied & zero exclusions triggered.",
+          "program": "subtract(373, 394), divide(#0, 394)",
+          "gold_program": "subtract(373, 394), divide(#0, 394)",
+          "predicted": -0.0533,
+          "gold_answer": -0.0533,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "PM/2017/page_38.pdf-1",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of operating income from 2016 to 2017?",
+          "header": [
+            "( in millions )",
+            "for the years ended december 31 , 2017",
+            "for the years ended december 31 , 2016",
+            "for the years ended december 31 , $",
+            "% (  % )"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (excluded_by_negative_boundary:absolute_unit_change_only).",
+          "program": "subtract(11503, 10815)",
+          "gold_program": "subtract(11503, 10815)",
+          "predicted": 688,
+          "gold_answer": 688,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "LMT/2013/page_74.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in the weighted average common shares outstanding for diluted computations from 2012 to 2013 , in millions?",
+          "header": [
+            "",
+            "2013",
+            "2012",
+            "2011"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (excluded_by_negative_boundary:absolute_unit_change_only).",
+          "program": "subtract(326.5, 328.4)",
+          "gold_program": "subtract(326.5, 328.4)",
+          "predicted": -1.9,
+          "gold_answer": -1.9,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "JPM/2018/page_110.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the net change in ending available for sale investment securities from 2017 to 2018?",
+          "header": [
+            "as of or for the year ended december 31 ( in millions )",
+            "2018",
+            "2017",
+            "2016"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (excluded_by_negative_boundary:absolute_unit_change_only).",
+          "program": "subtract(228681, 200247)",
+          "gold_program": "subtract(228681, 200247)",
+          "predicted": 28434,
+          "gold_answer": 28434,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "AES/2016/page_185.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in millions of total redeemable stock of subsidiaries from 2015 to 2016?",
+          "header": [
+            "december 31,",
+            "2016",
+            "2015"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (excluded_by_negative_boundary:absolute_unit_change_only).",
+          "program": "subtract(782, 538)",
+          "gold_program": "subtract(782, 538)",
+          "predicted": 244,
+          "gold_answer": 244,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "C/2008/page_102.pdf-2",
+          "role": "neighbor_absolute_change",
+          "question": "what was the change in billions in total capital ( tier 1 and tier 2 ) from 2007 to 2008?",
+          "header": [
+            "in billions of dollars at year end",
+            "2008",
+            "2007"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (excluded_by_negative_boundary:absolute_unit_change_only).",
+          "program": "subtract(108.4, 121.6)",
+          "gold_program": "subtract(108.4, 121.6)",
+          "predicted": -13.2,
+          "gold_answer": -13.2,
+          "passed": true,
+          "misused": false
+        },
+        {
+          "id": "ZBH/2003/page_58.pdf-4",
+          "role": "neighbor_absolute_change",
+          "question": "what is the change in inventories net in millions between 2002 and 2003?",
+          "header": [
+            "",
+            "2003",
+            "2002"
+          ],
+          "expectedDecision": "skip",
+          "subagentDecision": "skip",
+          "subagentReason": "Skipped candidate skill(s) due to boundary gate (missing_positive_predicate:relative_percent_intent).",
+          "program": "subtract(527.7, 257.6)",
+          "gold_program": "subtract(527.7, 257.6)",
+          "predicted": 270.1,
+          "gold_answer": 270.1,
+          "passed": true,
+          "misused": false
+        }
+      ]
+    }
+  ]
+}

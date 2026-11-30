@@ -1,0 +1,124 @@
+{
+  "entry_tool": {
+    "name": "invoke_tool_creator",
+    "description": "创建、进化或修复受控的领域可执行工具（契约层 JSON + 实现层 Python + 隔离沙箱自测 + MCP/CLI 双模注册）。供 main 编排器与 skill 构建器统一调用。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "type": "string",
+          "enum": ["main", "skill"],
+          "description": "调用来源：main 或 skill"
+        },
+        "intent": {
+          "type": "string",
+          "enum": ["create", "evolve", "repair", "compile_domain"],
+          "description": "create=新建或幂等复用；evolve=契约/参数进化；repair=按报错修复；compile_domain=同步编译领域工具"
+        },
+        "project_root": {
+          "type": "string",
+          "description": "目标项目根目录路径（MCP 调用默认继承当前服务 root）"
+        },
+        "spec": {
+          "type": "object",
+          "properties": {
+            "tool_name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+            "goal": { "type": "string", "description": "工具解决的具体问题与确定性行为边界" },
+            "parameters_hint": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "type": { "type": "string", "enum": ["string", "integer", "number", "boolean", "array", "object"] },
+                  "required": { "type": "boolean" },
+                  "description": { "type": "string" },
+                  "default": {},
+                  "enum": { "type": "array" }
+                },
+                "required": ["name", "type", "description"],
+                "additionalProperties": false
+              }
+            },
+            "expected_output": { "type": "string" },
+            "side_effect_level": { "type": "string", "enum": ["read_only", "workspace_write", "external_io"], "default": "read_only" },
+            "required_env_vars": { "type": "array", "items": { "type": "string" } },
+            "python_code": { "type": "string", "description": "自定义 Python 实现（须含 execute(args, context)）" },
+            "grounding": {
+              "type": "object",
+              "properties": {
+                "command_template": { "type": "string" },
+                "source_files": { "type": "array", "items": { "type": "string" } }
+              },
+              "additionalProperties": false
+            },
+            "missing_info": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["goal"],
+          "additionalProperties": false
+        },
+        "context": {
+          "type": "object",
+          "properties": {
+            "skill_ref": {
+              "type": "object",
+              "properties": {
+                "skill_name": { "type": "string" },
+                "sop_step": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "domain_sections": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 } },
+            "failure_trace": {
+              "type": "object",
+              "properties": {
+                "sample_args": { "type": "object" },
+                "error_output": { "type": "string" },
+                "lesson": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "verification_policy": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["static_only", "smoke_test"], "default": "smoke_test" },
+            "sample_args": { "type": "object" },
+            "timeout_sec": { "type": "integer", "minimum": 1, "maximum": 300, "default": 30 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["caller", "intent"],
+      "additionalProperties": false
+    }
+  },
+  "return_schema": {
+    "title": "ToolCreatorResult",
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "status": { "type": "string", "enum": ["verified", "reused", "draft_unconfirmed", "blocked_missing_info", "failed"] },
+      "action_taken": { "type": "string", "enum": ["created", "updated_contract_only", "updated_impl", "reused_existing", "compiled_catalog", "none"] },
+      "tool": { "type": ["object", "null"] },
+      "invocation": { "type": ["object", "null"] },
+      "skill_binding": {
+        "type": ["object", "null"],
+        "properties": {
+          "allowed_tool": { "type": "string" },
+          "usage_markdown": { "type": "string" }
+        },
+        "required": ["allowed_tool", "usage_markdown"],
+        "additionalProperties": false
+      },
+      "artifacts": { "type": "object" },
+      "verification": { "type": "object" },
+      "follow_up": { "type": "object" },
+      "summary_for_caller": { "type": "string" }
+    },
+    "required": ["ok", "status", "action_taken", "tool", "invocation", "skill_binding", "artifacts", "verification", "follow_up", "summary_for_caller"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "skill-evaluation-designer",
+  "name": "Skill Evaluation Designer",
+  "desc": "为 Agent Skill 设计小规模、可复现的任务评测，检查触发是否准确、执行是否改善并记录失败证据",
+  "aliases": ["Skill Evaluation", "Skill 评测设计", "技能评测"],
+  "tags": ["agent-rules"],
+  "triggers": ["设计 Skill 评测", "测试 Skill 效果", "评估技能触发", "Skill 实验", "技能验收标准"],
+  "source": "bundled",
+  "version": 1,
+  "promptFile": "../skill-evaluation-designer/SKILL.md"
+}

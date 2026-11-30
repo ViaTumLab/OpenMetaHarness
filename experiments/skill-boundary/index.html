@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skill 复用实验室</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#182c2a;font:16px/1.65 system-ui,sans-serif}main{max-width:930px;margin:auto;padding:40px 5vw}h1{font-size:clamp(30px,5vw,52px);margin:0}h2{font-size:23px;margin:32px 0 12px}section{background:#fffefa;border:1px solid #d2d9ce;border-radius:12px;padding:18px;margin:12px 0}summary,button,select{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf0eb;padding:10px;font:13px/1.55 monospace}button,select,input{font:inherit;padding:6px 10px;margin:4px;border:1px solid #899991;border-radius:5px}button{background:#164d43;color:white}input{width:min(100%,620px)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}small{color:#486257}#out{font-weight:650}details{margin:8px 0}</style>
+<main><small>YAN AGENT / 本地实验</small><h1>同一个版本号，两种意图</h1><p>损坏时恢复，发布时升级。看一条经验怎样获得自己的适用条件。</p>
+<h2>来源轨迹</h2><section id="steps"></section>
+<h2>两版差异</h2><section><div id="pair"></div><p id="rule"></p><p id="prior"></p>
+<label>查看版本 <select id="variant"><option value="0">v1 · 原检索</option><option value="1">对照 · 只改描述</option><option value="2">v2 · 加入反例条件</option><option value="3" selected>v3 · 补充召回</option></select></label><br>
+<label>试一条请求 <input id="query" maxlength="2000" value="Bump the package version for the upcoming release and rebuild the manifest."></label><button id="try">预览决策</button><p id="out" aria-live="polite"></p><small>自由输入只预览决策。下方固定案例包含实际文件执行记录。</small></section>
+<h2>漏选诊断</h2><section id="misses"></section>
+<h2>新任务结果</h2><section><label>查看逐例结果 <select id="suite"><option value="groups">原冻结集</option><option value="extraGroups">追加实验集</option></select></label><div id="grid"></div><p id="verdict"></p><div id="rows"></div><a href="/report">查看全部实验数据</a></section></main>
+<script>
+const el=id=>document.getElementById(id), names=['v1 原检索','只改描述','v2 加入反例','v3 补充召回'],labels={use:'使用',skip:'跳过',unknown:'信息不足'};
+function detail(parent,title,data){const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent=title;p.textContent=data;d.append(s,p);parent.append(d)}
+let report,serial=0;
+async function render(){
+ const i=Number(el('variant').value),groups=report[el('suite').value],g=groups[i];el('rows').replaceChildren();
+ el('grid').innerHTML='<table><tr><th>方法</th><th>正确复用 / 4</th><th>误用 / 8</th><th>实际修对</th></tr>'+groups.map((v,j)=>'<tr><td>'+names[j]+'</td><td>'+v.correctUse+'</td><td>'+v.misuse+'</td><td>'+v.fixed+'</td></tr>').join('')+'</table>';
+ for(const r of g.rows)detail(el('rows'),r.caseId+' · '+labels[r.decision]+' · '+r.query,JSON.stringify({预期:labels[r.expected],首选:r.selected,原因:r.reason,文件变化:r.diff,构建:r.build,产物:r.artifact,受测指纹:r.fingerprint},null,2));
+ const n=++serial,q=el('query').value.trim();if(!q){el('out').textContent='请输入请求';return}
+ const predictions=await (await fetch('/preview?q='+encodeURIComponent(q))).json();if(n!==serial)return;
+ const p=predictions[i];el('out').textContent=labels[p.decision]+' · '+p.reason+'（首选：'+(p.selected||'无')+'）';
+}
+(async()=>{report=await(await fetch('/report')).json();
+ for(const s of report.steps) detail(el('steps'),s.name+' · 工具记录 #'+s.index,JSON.stringify(s.record,null,2));
+ for(const t of report.training){const p=document.createElement('p');p.textContent=(t.use?'正例　':'反例　')+t.q;el('pair').append(p)}
+ el('rule').textContent='v1 采用检索首选。v2 从预设特征中选出的最短条件：'+report.learned.join(' + ')+'（明确要求恢复）。升版、只读和冲突处理为预设规则。';
+ el('prior').textContent='上轮实测：'+report.prior.query+' → '+report.prior.selected;
+ for(const m of report.misses){detail(el('misses'),m.caseId+' · '+(m.rankWithin20?'候选第 '+m.rankWithin20+' 名，得分 '+m.score:'候选未进前 20 名'),m.query+'\n最高分 '+m.top+' ('+m.topScore+')，门槛 '+m.threshold);}
+ el('verdict').textContent=report.promoted?'通过本轮 demo 晋升条件':'继续观察：未达到本轮晋升条件';
+ el('suite').onchange=el('variant').onchange=el('try').onclick=render;await render()})().catch(e=>el('out').textContent='读取失败：'+e.message);
+</script></html>
